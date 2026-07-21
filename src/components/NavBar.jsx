@@ -76,7 +76,10 @@ export const NavBar = ({ isAdmin, onLinkClick, mobile }) => {
                 );
             })}
             
+
+
             {/* Login Button - Solo cuando NO está autenticado */}
+            {/*
             {!isAuthenticated && (
                 mobile ? (
                     <button
@@ -97,6 +100,7 @@ export const NavBar = ({ isAdmin, onLinkClick, mobile }) => {
                     </button>
                 )
             )}
+            */}
 
             {/* Logout Button - Solo cuando está autenticado */}
             {isAuthenticated && (

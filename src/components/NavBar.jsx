@@ -14,6 +14,7 @@ const links = [
     { to: ROUTES.CONTACT, label: 'Contacto', icon: 'fa-solid fa-envelope', adminOnly: false, requiresAuth: false },
     { to: ROUTES.ADMIN, label: 'Admin', icon: 'fa-solid fa-cog', adminOnly: true, requiresAuth: true },
     // { to: '/subadmin', label: 'Admin', icon: 'fa-solid fa-cog', adminOnly: true }
+    { to: ROUTES.ADD_SCHOLARSHIPS, label: 'Agregar Becas', icon: 'fa-solid fa-plus', adminOnly: false, requiresAuth: false },
 ];
 
 /**

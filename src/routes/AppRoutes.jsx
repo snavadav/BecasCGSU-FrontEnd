@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { HomePage } from "../pages/HomePage";
+import { AddScholarShips } from "../pages/AddScholarShips";
 import AdminPage from "../pages/admin/AdminPage";
 import { ApplicationsPage } from "../pages/ApplicationsPage";
 import { ContactPage } from "../pages/ContactPage";
@@ -21,12 +22,14 @@ export default function AppRoutes() {
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
 
+
         {/* Routes with Layout */}
         <Route element={<UserLayout />}>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/becas" element={<ScholarshipsPage />} />
           <Route path="/contacto" element={<ContactPage />} />
+          <Route path="/agregar-becas" element={<AddScholarShips />} />
 
           {/* Protected Student Routes */}
           <Route

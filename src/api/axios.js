@@ -1,13 +1,9 @@
 import axios from 'axios';
 import { ENV } from '../constants/env';
 
-const baseURL =
-    ENV.IS_DEVELOPMENT &&
-    /^https?:\/\/(localhost|127\.0\.0\.1):8000\/?$/i.test(ENV.API_URL)
-        ? '/api'
-        : ENV.API_URL;
+// Forzamos a que apunte directamente al backend en desarrollo
+const baseURL = ENV.IS_DEVELOPMENT ? 'http://localhost:8000/api' : ENV.API_URL;
 
-// Creamos una instancia base
 const api = axios.create({
     baseURL,
     timeout: ENV.API_TIMEOUT,
@@ -16,7 +12,6 @@ const api = axios.create({
     }
 });
 
-// Interceptor para agregar token de autenticación si existe
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('auth_token');
@@ -30,12 +25,10 @@ api.interceptors.request.use(
     }
 );
 
-// Interceptor para manejar errores de respuesta
 api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            // Token expirado o inválido
             localStorage.removeItem('auth_token');
             window.location.href = '/login';
         }

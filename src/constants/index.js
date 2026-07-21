@@ -12,6 +12,7 @@ export const ROUTES = {
   SUB_ADMIN: '/subadmin',
   LOGIN: '/login',
   UNAUTHORIZED: '/unauthorized',
+  ADD_SCHOLARSHIPS: '/agregar-becas',
 };
 
 export const USER_ROLES = {

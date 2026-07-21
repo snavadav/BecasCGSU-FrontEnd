@@ -57,7 +57,7 @@ export const ApplicationModal = ({ isOpen, onClose, scholarship }) => {
                 <p className="text-sm text-gray-700">{scholarship.description}</p>
                 <div className="mt-2 flex flex-wrap gap-2 text-xs sm:text-sm">
                   <span className="bg-white px-2 py-1 rounded">
-                    <strong>Monto:</strong> {scholarship.amount}
+                    <strong>Apoyo:</strong> {scholarship.amount}
                   </span>
                   <span className="bg-white px-2 py-1 rounded">
                     <strong>Límite:</strong> {scholarship.deadline}

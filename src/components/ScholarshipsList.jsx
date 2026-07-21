@@ -94,27 +94,40 @@ export const ScholarshipsList = ({ viewType, filters, handleApply }) => {
                 const url = queryString ? `/scholarships?${queryString}` : '/scholarships';
                 
                 console.log('Fetching URL:', url);
-                const response = await api.get(url, { signal: controller.signal });
-                console.log('Response:', response.data);
-                
-                const { items, total } = parseListResponse(response.data);
-                if (!Array.isArray(items)) {
-                    console.error('Unexpected scholarships payload:', response.data);
+                try {
+                    const response = await api.get(url, { signal: controller.signal });
+                    console.log('Response:', response.data);
+                    
+                    const { items, total } = parseListResponse(response.data);
+                    if (!Array.isArray(items)) {
+                        throw new Error('Formato de datos incorrecto');
+                    }
+                    
+                    setScholarships(items.map((item) => ({
+                        ...item,
+                        title: item.title || item.nombre,
+                        description: item.description || item.descripcion,
+                        institution: item.institution || item.centros_universitarios,
+                        amount: item.amount || item.tipo_apoyo,
+                        deadline: item.deadline || item.periodicidad,
+                        beneficiaries: item.beneficiaries || item.publico_objetivo,
+                        requirements: item.requirements || (item.requisitos ? item.requisitos.split('\n').filter(Boolean) : []),
+                        status: item.status || 'open',
+                    })));
+                    setTotalCount(total);
+                    setError(null);
+                } catch (apiError) {
+                    console.error('Error conectando al backend -> ', apiError);
+                    const errorMessage = apiError.response?.data?.error || apiError.response?.data?.message || ERROR_MESSAGES.NETWORK_ERROR;
+                    setError(errorMessage);
                     setScholarships([]);
-                    setTotalCount(0);
-                    setError('Formato de datos incorrecto');
-                    return;
                 }
-                
-                setScholarships(items);
-                setTotalCount(total);
-                setError(null);
             } catch (err) {
                 if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
                     return;
                 }
                 console.error("Error conectando al backend -> ", err);
-                const errorMessage = err.response?.data?.message || ERROR_MESSAGES.NETWORK_ERROR;
+                const errorMessage = err.response?.data?.error || err.response?.data?.message || ERROR_MESSAGES.NETWORK_ERROR;
                 setError(errorMessage);
                 setScholarships([]);
             } finally {

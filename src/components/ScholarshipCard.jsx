@@ -37,7 +37,7 @@ export const ScholarshipCard = ({ scholarship, onApply }) => {
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-3">
-        <div className="flex-1 w-full">
+        <div className="flex-1 w-full min-w-0">
           <h3 className="text-lg sm:text-xl font-bold text-primary-slate mb-3 line-clamp-2">
             {scholarship.title}
           </h3>
@@ -63,7 +63,7 @@ export const ScholarshipCard = ({ scholarship, onApply }) => {
                 icon={scholarship.institution === 'Universidad de Guadalajara' ? 'fa-solid fa-university' : 'fa-solid fa-building'} 
                 className={`w-4 text-${scholarshipColor} flex-shrink-0`}
               />
-              <span className="truncate">{scholarship.institution}</span>
+              <span className="truncate">Centro universitario: {scholarship.institution}</span>
             </div>
             
             <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
@@ -73,13 +73,13 @@ export const ScholarshipCard = ({ scholarship, onApply }) => {
             
             <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
               <FontAwesomeIcon icon="fa-solid fa-users" className={`w-4 text-${scholarshipColor} flex-shrink-0`} />
-              <span>{scholarship.beneficiaries} beneficiarios</span>
+              <span>Beneficiarios: {scholarship.beneficiaries}</span>
             </div>
           </div>
         </div>
         
         <span 
-          className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap self-start sm:self-auto ${statusBadge} text-white`}
+          className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap self-start sm:self-auto flex-shrink-0 ${statusBadge} text-white`}
         >
           {statusText}
         </span>
@@ -87,13 +87,13 @@ export const ScholarshipCard = ({ scholarship, onApply }) => {
       
       {/* Description */}
       <p className="text-sm sm:text-base text-gray-700 mb-4 line-clamp-3">
-        {scholarship.description}
+        <span>{scholarship.description} </span>
       </p>
       
       {/* Footer */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mt-auto pt-4 border-t border-gray-100">
         <span className="text-xl sm:text-2xl font-bold text-primary-slate">
-          {scholarship.amount}
+          Beneficio: {scholarship.amount}
         </span>
         
         <button
@@ -149,7 +149,7 @@ export const ScholarshipCard = ({ scholarship, onApply }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <DetailCard label="Institución" value={scholarship.institution} />
         <div className="bg-green-50 p-3 rounded-lg border-l-4 border-primary-mint">
-          <div className="text-xs text-gray-500 mb-1">Monto</div>
+          <div className="text-xs text-gray-500 mb-1">Apoyo</div>
           <div className="font-semibold text-primary-mint">{scholarship.amount}</div>
         </div>
         <DetailCard label="Fecha Límite" value={scholarship.deadline} />

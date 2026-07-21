@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFacebook, faInstagram, faLinkedin, faWhatsapp, faXTwitter } from '@fortawesome/free-brands-svg-icons';
 import PropTypes from 'prop-types';
+import { useLocation } from 'react-router-dom';
 
 import { Link } from 'react-router-dom';
 import pub_logo from '../assets/logo_bn.svg';
@@ -10,8 +11,15 @@ import pub_logo from '../assets/logo_bn.svg';
  * @returns {JSX.Element} Footer component
  */
 export function Footer() {
+    
     const date = new Date();
     const year = date.getFullYear();
+
+    const location = useLocation();
+
+    if (location.pathname === '/agregar-becas') {
+        return null;
+    }
 
     const quickLinks = [
         { to: '/', label: 'Inicio' },

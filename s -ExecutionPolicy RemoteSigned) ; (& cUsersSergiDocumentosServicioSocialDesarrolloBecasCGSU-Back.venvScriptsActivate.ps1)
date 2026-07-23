@@ -1,0 +1,438 @@
+[33mcommit 26f5bae9d0b3f66f4ec094dd22d7726c94e750ab[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Nava <sergionava2456@gmail.com>
+Date:   Tue Jul 21 10:11:04 2026 -0600
+
+    Consultas totales(Frontend)
+
+[33mcommit 655d73f2e369f6177ef74af100403a05223e6044[m
+Author: Francisco Salas <franalexsalasa@gmail.com>
+Date:   Mon Jul 20 19:27:51 2026 -0600
+
+    Ocultar botón de inicio de sesión
+
+[33mcommit 5482495a7a3e877fa590b1812848cd130b6bbbd4[m
+Merge: 6de28e5 4c6604b
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Tue Apr 28 11:22:16 2026 -0600
+
+    Merge pull request #60 from EduardoGMora/updateLibs
+    
+    update dependencies
+
+[33mcommit 4c6604b83e64e16e7d1a627d10fc2209f732568d[m
+Author: EduardoGMora <lalogomo2000@outlook.com>
+Date:   Tue Apr 28 11:21:48 2026 -0600
+
+    update dependencies
+
+[33mcommit 6de28e59a0dc81110baff18b6a612c60a0cfe2ca[m
+Merge: de6a3d6 a954a43
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Tue Feb 3 14:35:57 2026 -0600
+
+    Merge pull request #57 from EduardoGMora/re-diseñoP
+    
+    Se implemento la paleta de colores
+
+[33mcommit a954a43023f80926ed171501505e25326b99c7f2[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Feb 3 14:35:10 2026 -0600
+
+    Refactor styles in HeroCard, ScholarshipCard, ScholarshipsList, and ViewToggle components for improved consistency and readability
+
+[33mcommit f8904879947ac6171a048ec04821ce726d88a441[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Feb 3 14:13:13 2026 -0600
+
+    Remove 'Solicitudes' link and update button styles in NavBar component
+
+[33mcommit 29aa36a640826363acb5c3f4c574e61c6e5518f6[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Feb 3 14:10:21 2026 -0600
+
+    Implement feature X to enhance user experience and optimize performance
+
+[33mcommit 9a5f13d68eedae37843b021c032f516be2f1ac82[m
+Merge: effd480 de6a3d6
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Feb 3 14:09:27 2026 -0600
+
+    Merge branch 'main' into re-diseñoP
+
+[33mcommit de6a3d646a675c2dc075116dd0469eef2842a3df[m
+Merge: 0187dbf 251a251
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Thu Jan 22 14:33:50 2026 -0600
+
+    Merge pull request #58 from EduardoGMora/fixSecrets
+    
+    Remove secret values from repo
+
+[33mcommit 251a25174ff20ed46778b3c07aa121d591b9cc39[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Thu Jan 22 14:32:56 2026 -0600
+
+    Remove secret values from repo
+
+[33mcommit effd4808c9cda0210b389162c3a193e2e99d3c62[m
+Author: ju4d <rabarex15@gmail.com>
+Date:   Sun Jan 4 16:06:04 2026 -0600
+
+    Implementacion de paleta de colore en toda la pagina
+
+[33mcommit e06a0dbdffc1e3c462665ee379ec5799a7db5867[m
+Author: ju4d <rabarex15@gmail.com>
+Date:   Mon Dec 22 20:38:37 2025 -0600
+
+    Colores e imagenes
+
+[33mcommit 0187dbff30cbfe8ebaed889c713b23c283163bf6[m
+Merge: e73dec6 8c83292
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Mon Dec 22 12:29:31 2025 -0600
+
+    Merge pull request #55 from EduardoGMora/51-fix-homepage-view
+    
+    51 fix homepage view
+
+[33mcommit 8c83292bb2da163af394606b1b3b8b733296b8d7[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Mon Dec 22 12:26:16 2025 -0600
+
+    Enhance UI and functionality across components
+    
+    - Updated HeroCard to ensure title text color is consistent with design.
+    - Modified Modal component to improve accessibility and ensure title text is white.
+    - Enhanced ScholarshipCard to display external vs UdeG badges, and updated requirements display to handle arrays.
+    - Improved StatCard to animate number display and conditionally format monetary values.
+    - Adjusted HomePage to pass correct props to StatCard for monetary display.
+
+[33mcommit 1ec0db019af22bdf37d1d662a91c09d0af7483e1[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Mon Dec 22 11:40:47 2025 -0600
+
+    feat: enhance API handling and improve scholarship data extraction
+
+[33mcommit fcfd72a295973292d8650272cf1e89cc77d81ae5[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Mon Dec 22 11:39:11 2025 -0600
+
+    feat: add home page image for enhanced visual appeal
+
+[33mcommit 3714c353826c666419f1d45f93e3df39c3820efe[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Mon Dec 22 11:39:02 2025 -0600
+
+    feat: refactor NavBar and StatCard components for improved routing and styling
+
+[33mcommit 2ab9915cd3c123ac7f32df5d7f5103902d288dc3[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Mon Dec 22 10:13:06 2025 -0600
+
+    feat: add Carrusel component and update HomePage layout
+
+[33mcommit c30cf343718eaf86cf95682d11038fa00711f460[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Mon Dec 22 10:12:54 2025 -0600
+
+    chore: update dependencies and enhance Tailwind CSS configuration
+    
+    - Updated @fortawesome/react-fontawesome to version 3.1.1
+    - Upgraded React and React DOM to version 19.2.3
+    - Updated react-router-dom to version 7.11.0
+    - Updated devDependencies:
+      - @types/react to 19.2.7
+      - @types/react-dom to 19.2.3
+      - @vitejs/plugin-react-swc to 4.2.2
+      - autoprefixer to 10.4.23
+      - eslint to 9.39.2
+      - eslint-plugin-react-refresh to 0.4.26
+      - tailwindcss to 3.4.19
+      - vite to 7.3.0
+    - Added base styles in index.css for better typography and layout
+    - Enhanced tailwind.config.js with custom font families and color palette
+
+[33mcommit e73dec62442fb88fe3afe7e40e0f349697452cbe[m
+Merge: 7a14caa 6332071
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Fri Dec 19 16:24:17 2025 -0600
+
+    Merge pull request #53 from EduardoGMora/52-enhance-structure-of-the-project
+    
+    52 enhance structure of the project
+
+[33mcommit 63320712a97913ef6feacf1d2fe573137fd1e570[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 16:20:52 2025 -0600
+
+    feat: Update propTypes in ScholarshipsList component to reflect current props structure
+
+[33mcommit a6acf7254fca9aaef413f489f44df021524b7ec0[m
+Merge: a0f50fd 2939499
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 16:19:15 2025 -0600
+
+    Merge branch '52-enhance-structure-of-the-project' of https://github.com/EduardoGMora/BecasCGSU-front into 52-enhance-structure-of-the-project
+
+[33mcommit a0f50fd4101cdfe74d8ffa80fac8d66426565205[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 16:19:08 2025 -0600
+
+    feat: Remove applications data and related functionality from AdminPage component
+
+[33mcommit 293949942db596a9f32e8abde8849090ff6192b9[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Fri Dec 19 15:57:43 2025 -0600
+
+    Update src/components/ScholarshipsList.jsx
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+[33mcommit cda06933be390fb3714538af64c0fa59a2605ea0[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 15:04:29 2025 -0600
+
+    feat: Refactor form handling in ContactPage and enhance FormField component with additional props
+
+[33mcommit 84711de8135e7513f15f9b1ac2a83c8e1c762899[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 14:47:46 2025 -0600
+
+    feat: Add JSDoc comments to components for improved documentation clarity
+
+[33mcommit e6c4cf2ec0bb2bd76383e1ba4dc4256bf4578707[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 14:43:04 2025 -0600
+
+    feat: Add component descriptions to improve documentation clarity
+
+[33mcommit 9e8a9d9a406a2f5713e095a394d67cc28495d1e7[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 14:37:10 2025 -0600
+
+    feat: Add JSDoc comments to components for improved documentation and clarity
+
+[33mcommit 1f5743b6e6727f452e2414581e675eec50095da3[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 14:20:36 2025 -0600
+
+    feat: Enhance project structure by adding ErrorBoundary and PropTypes validation across components
+
+[33mcommit 3d12d9c167804f38260521476078092be150794b[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 13:53:53 2025 -0600
+
+    feat: Add new components and enhance existing ones for improved functionality and user experience
+
+[33mcommit 8e055cf04db7cf9a0583b3ca955aec94357bced1[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 13:53:21 2025 -0600
+
+    feat: Add ScholarshipCard component and update dependencies
+
+[33mcommit 6736edf0d41d9b955044d5fc35196cc88da93805[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Fri Dec 19 13:33:34 2025 -0600
+
+    feat: Enhance project structure and configuration
+    
+    - Updated .env.example with detailed EmailJS and API configuration instructions.
+    - Expanded README.md to include project overview, tech stack, project structure, setup instructions, and security notes.
+    - Refactored axios.js to use centralized environment variables from a new env.js file.
+    - Updated NavBar component to import useAuth from the correct path.
+    - Created new constants in env.js for better management of environment variables.
+    - Introduced new utility functions for formatting and validation in formatters.js and validators.js.
+    - Updated various components and pages to use mock data from the new mocks directory.
+    - Improved error handling in ContactPage and added logging for better debugging.
+    - Added new mock data files for applications and scholarships to facilitate development.
+    - Enhanced Vite configuration with path aliases for cleaner imports.
+
+[33mcommit 7a14caa4049d58285331c5fb25c9f43c1e57bd07[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Sat Dec 6 15:46:39 2025 -0600
+
+    Fix import path for ApplicationsPage in AppRoutes
+
+[33mcommit e810eb523eb4efb57d51dc6b251a89c7e353d02c[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Sat Dec 6 15:46:10 2025 -0600
+
+    Add ApplicationsPage component for managing scholarship applications
+
+[33mcommit 765d6d5b24bd653be1a71da010bc4bf44cb216ce[m
+Merge: 7c1e7e3 096949c
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Thu Dec 4 01:05:24 2025 -0600
+
+    Merge pull request #49 from EduardoGMora/updateReact
+    
+    update dependencies
+
+[33mcommit 096949ceef15fc6f76253478ca4d25e816d8ade2[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Thu Dec 4 01:04:16 2025 -0600
+
+    update dependencies
+
+[33mcommit 7c1e7e3d9096392701610743566572d77278a792[m
+Merge: 3c7363f 651ff19
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Tue Dec 2 19:00:27 2025 -0600
+
+    Merge pull request #46 from EduardoGMora/35-connect-becascgsu-api-with-front-end
+    
+    35 connect becascgsu api with front end
+
+[33mcommit 651ff19c94afbf8e9e844806942d3fac3532f9a8[m
+Merge: a89ee9f f4e84cd
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Tue Dec 2 10:37:37 2025 -0600
+
+    Merge pull request #47 from EduardoGMora/copilot/sub-pr-46
+    
+    Use loading state from useScholarshipFilters hook
+
+[33mcommit a89ee9f7ab523529c9596af62f26856cff8de3b0[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Dec 2 10:32:19 2025 -0600
+
+    Refactor ScholarshipsList to use a callback for building query parameters, improving code clarity and performance
+
+[33mcommit f4e84cdf9dcb78f25de379c529cc7b15114f510a[m
+Author: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Date:   Tue Dec 2 16:26:50 2025 +0000
+
+    Add loading state to Estado dropdown for consistency
+    
+    Co-authored-by: EduardoGMora <99228341+EduardoGMora@users.noreply.github.com>
+
+[33mcommit c8b8273efafce69dd84cb81df439f67550335b5e[m
+Merge: b0fa324 2aef3a6
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Dec 2 10:24:09 2025 -0600
+
+    Merge branch '35-connect-becascgsu-api-with-front-end' of https://github.com/EduardoGMora/BecasCGSU-front into 35-connect-becascgsu-api-with-front-end
+
+[33mcommit b0fa3243b3876f9c74bcd54e859a92b3a08c33e2[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Dec 2 10:24:07 2025 -0600
+
+    Refactor useScholarshipFilters to fetch filter options in parallel for improved performance
+
+[33mcommit 6de23f150b615dba3ae2775a6024127c2a154500[m
+Author: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Date:   Tue Dec 2 16:23:49 2025 +0000
+
+    Use loading state from useScholarshipFilters hook to display loading UI
+    
+    Co-authored-by: EduardoGMora <99228341+EduardoGMora@users.noreply.github.com>
+
+[33mcommit 348900f792b064997176de4b13ae6d16ada9b556[m
+Author: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Date:   Tue Dec 2 16:19:38 2025 +0000
+
+    Initial plan
+
+[33mcommit 2aef3a6a1cdf4eaef5b20281d5c3cbbf15c8322a[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Tue Dec 2 02:18:11 2025 -0600
+
+    Update src/api/axios.js
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+[33mcommit 4e9ee5816e4d620f068c580859c1c02adc144204[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Dec 2 02:09:54 2025 -0600
+
+    Refactor ScholarshipFilters and ScholarshipsPage components for improved clarity and consistency
+
+[33mcommit b76dfa48beb1d3e6f3e8a88e244eccb8027885d0[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Dec 2 01:59:47 2025 -0600
+
+    Implement scholarship filters, search bar, and view toggle components; integrate with ScholarshipsPage
+
+[33mcommit 819da36e4bea6c7ab3ddb7bca6d5faeb1734e47c[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Tue Dec 2 01:58:26 2025 -0600
+
+    Add axios dependency and create API instance
+
+[33mcommit 3c7363f12de3b8b66ea7712b8d53be5d2a7e48e0[m
+Merge: 24287d4 1a019e5
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 20:19:38 2025 -0600
+
+    Merge pull request #45 from EduardoGMora/44-add-logout-button-to-header-view
+    
+    Add Logout button to header view
+
+[33mcommit 1a019e54ae515371a57a6167a58e03280aa4bb7e[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Sun Nov 30 20:08:58 2025 -0600
+
+    Add logout button to NavBar component with navigation to login
+
+[33mcommit 24287d4200a823dd97e1499d301d4b55221d622c[m
+Merge: 45f0485 bd587f0
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 19:18:22 2025 -0600
+
+    Merge pull request #43 from EduardoGMora/26-enhance-footer-view
+    
+    26 enhance footer view
+
+[33mcommit bd587f017238cea7974065ec7f70c7d8eee11c33[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 19:17:03 2025 -0600
+
+    Update src/components/Footer.jsx
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+[33mcommit b79e654eac94b8ee6552b4703a2ab69c5da7cdde[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 19:16:48 2025 -0600
+
+    Update src/components/Header.jsx
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+[33mcommit 781c2626ffd9248eea0bc686513e452f27b56bb4[m
+Author: Eduardo Mora <lalogomo2000@outlook.com>
+Date:   Sun Nov 30 19:16:00 2025 -0600
+
+    Enhance footer spacing by adding margin-top to the footer element
+
+[33mcommit 4322451f463dce7a6b9561777a799a44909f4c46[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 19:13:55 2025 -0600
+
+    Update src/components/Footer.jsx
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+[33mcommit 29a2e390fa42c6b3f4775c34fe4b37f60b6dede9[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 19:13:48 2025 -0600
+
+    Update src/components/Footer.jsx
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+[33mcommit f45a165356710f7e1b2d34fd0e415097d998b868[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 19:13:24 2025 -0600
+
+    Update src/components/Footer.jsx
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+[33mcommit d8cae16bf9acbc08883bc682a1ddd446634ef8e6[m
+Author: Eduardo Mora <99228341+EduardoGMora@users.noreply.github.com>
+Date:   Sun Nov 30 19:13:07 2025 -0600
+
+    Update src/components/Footer.jsx
+    
+    Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>

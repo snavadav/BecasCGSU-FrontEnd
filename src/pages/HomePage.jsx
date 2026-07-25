@@ -6,12 +6,13 @@ import { ROUTES } from "../constants";
 import Scholarships from "../mocks/scholarships.json";
 import girlHomepage from "../assets/home_page_girl.png";
 import Carrusel from "../components/Carrusel";
-
+import { useTotalVisits } from "../hooks/useTotalVisits";
 /**
  * Home Page Component Displays dashboard with stats and featured scholarships
  * @returns {JSX.Element} HomePage component
  */
 export function HomePage() {
+  const totalVisits = useTotalVisits();
   const { handleApply } = useOutletContext();
   const featuredScholarships = Scholarships.filter(
     (scholarship) => scholarship.featured,
@@ -84,7 +85,7 @@ export function HomePage() {
         <StatCard
           icon="fas fa-users"
           color="white"
-          number="127"
+          number={totalVisits ?? "..."}
           label="Consultas Totales"
         />
       </section>

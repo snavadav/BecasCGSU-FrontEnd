@@ -9,11 +9,10 @@ const baseURL =
 
 // Creamos una instancia base
 const api = axios.create({
-    baseURL,
-    timeout: ENV.API_TIMEOUT,
-    headers: {
-        'Content-Type': 'application/json',
-    }
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+  headers: {
+    'Content-Type': 'application/json'
+  }
 });
 
 // Interceptor para agregar token de autenticación si existe

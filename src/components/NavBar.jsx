@@ -5,6 +5,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth';
 import PropTypes from 'prop-types';
 import { ROUTES } from "../constants";
+import { useEffect } from 'react';
+import api from '../api/axios'; 
 
 library.add(fas);
 
@@ -28,6 +30,14 @@ export const NavBar = ({ isAdmin, onLinkClick, mobile }) => {
     const location = useLocation();
     const { logout, isAuthenticated } = useAuth();
     const navigate = useNavigate();
+
+    // --- PEGA ESTA MADRE AQUÍ ---
+    useEffect(() => {
+        api.get('/')
+          .then(respuesta => console.log("🔥 Backend conectado:", respuesta.data))
+          .catch(error => console.error("❌ Error conectando al backend:", error));
+    }, []);
+    // -----------------------------
 
     const handleLogout = () => {
         logout();

@@ -22,7 +22,7 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const result = login(email, password);
+      const result = await login(email, password);
 
       if (result.success) {
         // Redirect based on user role
@@ -40,7 +40,7 @@ export default function LoginPage() {
         setError(result.message || ERROR_MESSAGES.INVALID_CREDENTIALS);
       }
     } catch (err) {
-      console.error('Login error:', err);
+      console.error("Login error:", err);
       setError(ERROR_MESSAGES.NETWORK_ERROR);
     }
   };
@@ -51,10 +51,10 @@ export default function LoginPage() {
       <div className="text-center mb-8">
         <div className="flex items-center justify-center mb-3">
           {/* USAMOS LA ETIQUETA IMG PARA EL LOGO */}
-          <img 
-            src={logoPub} 
-            alt="Logo UDG" 
-            className="w-50 h-50 object-contain" 
+          <img
+            src={logoPub}
+            alt="Logo UDG"
+            className="w-50 h-50 object-contain"
           />
         </div>
 
@@ -71,12 +71,14 @@ export default function LoginPage() {
         <p className="mt-2 text-md text-gray-500 max-w-xs md:max-w-md text-center mb-6">
           Ingresa con tu cuenta de SIIAU.
         </p>
-        
+
         <form onSubmit={handleSubmit} className="space-y-6">
-          
           {/* Email Input */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Código
             </label>
             <input
@@ -95,10 +97,16 @@ export default function LoginPage() {
           {/* Password Input */}
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Contraseña
               </label>
-              <a href="#" className="text-xs font-medium text-primary-purple hover:text-primary-pink transition duration-150">
+              <a
+                href="#"
+                className="text-xs font-medium text-primary-purple hover:text-primary-pink transition duration-150"
+              >
                 ¿Olvidaste tu contraseña?
               </a>
             </div>

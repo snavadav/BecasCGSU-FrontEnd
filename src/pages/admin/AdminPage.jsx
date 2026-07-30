@@ -61,16 +61,20 @@ export default function AdminPage() {
       // Preparamos los datos de la beca para el formulario de edición:
       // las fechas ISO se recortan a yyyy-mm-dd para el input date,
       // y los requisitos (lista) se convierten a texto con un renglón por requisito.
-      setFormData({
+setFormData({
         title: scholarship.title ?? "",
         description: scholarship.description ?? "",
         university_center_id: scholarship.university_center_id ?? "",
-        scholarship_type_id: scholarship.scholarship_type_id ?? "",
         requirements: Array.isArray(scholarship.requirements)
           ? scholarship.requirements.join("\n")
           : (scholarship.requirements ?? ""),
         monto: scholarship.monto ?? "",
         duracion: scholarship.duracion ?? "",
+        target_audience: scholarship.target_audience ?? "",
+        frequency: scholarship.frequency ?? "",
+        support_type: scholarship.support_type ?? "",
+        contact: scholarship.contact ?? "",
+        url: scholarship.url ?? "",
         application_start_date:
           scholarship.application_start_date?.slice(0, 10) ?? "",
         application_end_date:
@@ -82,10 +86,14 @@ export default function AdminPage() {
         title: "",
         description: "",
         university_center_id: "",
-        scholarship_type_id: "",
         requirements: "",
         monto: "",
         duracion: "",
+        target_audience: "",
+        frequency: "",
+        support_type: "",
+        contact: "",
+        url: "",
         application_start_date: "",
         application_end_date: "",
         status: "active",
@@ -129,17 +137,21 @@ export default function AdminPage() {
     if (modalType === "create" || modalType === "edit") {
       setSaving(true);
       try {
-        const payload = {
+const payload = {
           title: formData.title,
           description: formData.description,
           university_center_id: formData.university_center_id,
-          scholarship_type_id: formData.scholarship_type_id,
           requirements: formData.requirements
             .split("\n")
             .map((r) => r.trim())
             .filter(Boolean),
           monto: formData.monto !== "" ? Number(formData.monto) : null,
           duracion: formData.duracion || null,
+          target_audience: formData.target_audience || null,
+          frequency: formData.frequency || null,
+          support_type: formData.support_type || null,
+          contact: formData.contact || null,
+          url: formData.url || null,
           application_start_date: new Date(
             formData.application_start_date,
           ).toISOString(),
@@ -431,14 +443,14 @@ export default function AdminPage() {
       >
         {selectedScholarship && (
           <div className="space-y-4">
-            <div className="bg-primary-purple text-white p-4 rounded-lg">
-              <h2 className="text-2xl font-bold mb-1">
-                {selectedScholarship.title}
-              </h2>
-              <p className="text-purple-100">
-                {selectedScholarship.university_centers?.name ?? ""}
-              </p>
-            </div>
+              <div className="mb-4">
+                <h2 className="text-2xl font-bold text-primary-slate mb-2">
+                  {selectedScholarship.title}
+                </h2>
+                <p className="text-gray-500">
+                  {selectedScholarship.university_centers?.name ?? ""}
+                </p>
+              </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-green-50 p-4 rounded-lg border-l-4 border-primary-mint">
@@ -458,20 +470,12 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="text-xs text-gray-500 mb-1">Tipo</div>
-                <div className="font-semibold">
-                  {selectedScholarship.scholarship_types?.name ?? "—"}
-                </div>
-              </div>
               <div className="bg-gray-50 p-3 rounded-lg">
                 <div className="text-xs text-gray-500 mb-1">Duración</div>
                 <div className="font-semibold">
                   {selectedScholarship.duracion ?? "—"}
                 </div>
               </div>
-            </div>
 
             <div className="bg-purple-50 p-4 rounded-lg border-l-4 border-primary-purple">
               <div className="text-sm font-semibold text-gray-700 mb-2">
@@ -480,10 +484,57 @@ export default function AdminPage() {
               <p className="text-gray-700">{selectedScholarship.description}</p>
             </div>
 
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <div className="text-xs text-gray-500 mb-1">A quién va dirigido</div>
+                <div className="text-sm text-gray-800">
+                  {selectedScholarship.target_audience || "—"}
+                </div>
+              </div>
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <div className="text-xs text-gray-500 mb-1">Periodicidad</div>
+                <div className="text-sm text-gray-800">
+                  {selectedScholarship.frequency || "—"}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <div className="text-xs text-gray-500 mb-1">Tipo de apoyo</div>
+                <div className="text-sm text-gray-800">
+                  {selectedScholarship.support_type || "—"}
+                </div>
+              </div>
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <div className="text-xs text-gray-500 mb-1">Contacto</div>
+                <div className="text-sm text-gray-800">
+                  {selectedScholarship.contact || "—"}
+                </div>
+              </div>
+            </div>
+
+            {selectedScholarship.url && (
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <div className="text-xs text-gray-500 mb-1">Link</div>
+                <a
+                  href={selectedScholarship.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary-purple underline"
+                >
+                  {selectedScholarship.url}
+                </a>
+              </div>
+            )}
+
             <div className="bg-yellow-50 p-4 rounded-lg border-l-4 border-primary-cyan">
               <div className="text-sm font-semibold text-gray-700 mb-2">
                 Requisitos
               </div>
+
+                    
+
               {Array.isArray(selectedScholarship.requirements) &&
               selectedScholarship.requirements.length > 0 ? (
                 <ul className="list-disc list-inside text-gray-700">
@@ -539,46 +590,19 @@ export default function AdminPage() {
             onChange={handleChange}
           />
 
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">
-              Centro Universitario
-            </label>
-            <select
-              name="university_center_id"
-              value={formData.university_center_id || ""}
-              onChange={handleChange}
-              required
-              className="w-full px-3 py-2 border rounded-lg"
-            >
-              <option value="">Selecciona un centro</option>
-              {centers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.acronym ? `${c.acronym} — ${c.name}` : c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <FormField
+            label="Centro Universitario"
+            name="university_center_id"
+            type="select"
+            value={formData.university_center_id || ""}
+            onChange={handleChange}
+            options={centers.map((c) => ({
+              value: c.id,
+              label: c.acronym ? `${c.acronym} — ${c.name}` : c.name,
+            }))}
+          />
 
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">
-              Tipo de Beca
-            </label>
-            <select
-              name="scholarship_type_id"
-              value={formData.scholarship_type_id || ""}
-              onChange={handleChange}
-              required
-              className="w-full px-3 py-2 border rounded-lg"
-            >
-              <option value="">Selecciona un tipo</option>
-              {types.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
+         
           <FormField
             label="Monto"
             name="monto"
@@ -594,7 +618,7 @@ export default function AdminPage() {
             onChange={handleChange}
           />
           <FormField
-            label="Requisitos (uno por línea)"
+            label="Requisitos"
             name="requirements"
             type="textarea"
             value={formData.requirements || ""}
@@ -606,6 +630,40 @@ export default function AdminPage() {
             value={formData.duracion || ""}
             onChange={handleChange}
           />
+
+          <FormField
+            label="A quién va dirigido"
+            name="target_audience"
+            type="textarea"
+            value={formData.target_audience || ""}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Periodicidad"
+            name="frequency"
+            value={formData.frequency || ""}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Tipo de apoyo"
+            name="support_type"
+            value={formData.support_type || ""}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Contacto"
+            name="contact"
+            value={formData.contact || ""}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Link"
+            name="url"
+            type="url"
+            value={formData.url || ""}
+            onChange={handleChange}
+          />
+
           <FormField
             label="Inicio de convocatoria"
             name="application_start_date"
@@ -621,21 +679,19 @@ export default function AdminPage() {
             onChange={handleChange}
           />
 
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Estado</label>
-            <select
-              name="status"
-              value={formData.status || "active"}
-              onChange={handleChange}
-              required
-              className="w-full px-3 py-2 border rounded-lg"
-            >
-              <option value="active">Activa</option>
-              <option value="draft">Borrador</option>
-              <option value="closed">Cerrada</option>
-              <option value="archived">Archivada</option>
-            </select>
-          </div>
+          <FormField
+            label="Estado"
+            name="status"
+            type="select"
+            value={formData.status || "active"}
+            onChange={handleChange}
+            options={[
+              { value: "active", label: "Activa" },
+              { value: "draft", label: "Borrador" },
+              { value: "closed", label: "Cerrada" },
+              { value: "archived", label: "Archivada" },
+            ]}
+          />
 
           <div className="flex gap-3 mt-6">
             <button

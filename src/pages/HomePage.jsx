@@ -1,40 +1,93 @@
-import { StatCard } from "../components/StatCard";
-import { ScholarshipCard } from "../components/ScholarshipCard";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import { StatCard } from "../components/StatCard";
+import { ScholarshipCard } from "../components/ScholarshipCard";
+import { RankingSection } from "../components/RankingSection";
+import Carrusel from "../components/Carrusel";
+
 import { ROUTES } from "../constants";
 import Scholarships from "../mocks/scholarships.json";
 import girlHomepage from "../assets/home_page_girl.png";
-import Carrusel from "../components/Carrusel";
 import { useTotalVisits } from "../hooks/useTotalVisits";
+import { AnalyticsService } from "../services/analyticsServices";
+
 /**
- * Home Page Component Displays dashboard with stats and featured scholarships
- * @returns {JSX.Element} HomePage component
+ * Página principal del portal.
  */
 export function HomePage() {
   const totalVisits = useTotalVisits();
   const { handleApply } = useOutletContext();
+
+  const [mostViewed, setMostViewed] = useState([]);
+  const [leastViewed, setLeastViewed] = useState([]);
+  const [rankingLoading, setRankingLoading] = useState(true);
+  const [rankingError, setRankingError] = useState("");
+
   const featuredScholarships = Scholarships.filter(
     (scholarship) => scholarship.featured,
   );
+
+  const loadRanking = useCallback(async () => {
+    try {
+      setRankingLoading(true);
+      setRankingError("");
+
+      const ranking =
+        await AnalyticsService.getScholarshipRanking(5);
+
+      setMostViewed(ranking.mostViewed);
+      setLeastViewed(ranking.leastViewed);
+    } catch (error) {
+      console.error(
+        "No se pudo cargar el ranking:",
+        error,
+      );
+
+      setRankingError(
+        error.message ||
+        "No fue posible cargar el ranking de becas.",
+      );
+    } finally {
+      setRankingLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRanking();
+  }, [loadRanking]);
+
+  const handleRankingConsult = async (scholarship) => {
+    await handleApply(scholarship);
+
+    // Se vuelve a consultar para reflejar el clic sin recargar.
+    await loadRanking();
+  };
 
   return (
     <>
       <Carrusel />
 
-      <article className="my-8 lg:flex items-center gap-8">
-        <img src={girlHomepage} alt="Chica en la página de inicio" />
-        <div className="flex flex-col items-center mb-4">
-          <div className="flex items-center justify-center mb-4 gap-2">
+      <article className="my-8 items-center gap-8 lg:flex">
+        <img
+          src={girlHomepage}
+          alt="Chica en la página de inicio"
+        />
+
+        <div className="mb-4 flex flex-col items-center">
+          <div className="mb-4 flex items-center justify-center gap-2">
             <FontAwesomeIcon
               icon="fas fa-info-circle"
-              className="text-ui-textMuted text-2xl"
+              className="text-2xl text-ui-textMuted"
             />
-            <h1 className="font-display text-ui-textMuted text-3xl font-bold">
+
+            <h1 className="font-display text-3xl font-bold text-ui-textMuted">
               Bienvenido al Portal de Becas CGSU
             </h1>
           </div>
-          <p className="text-ui-textMuted text-lg leading-relaxed">
+
+          <p className="text-lg leading-relaxed text-ui-textMuted">
             La Plataforma Única de Becas (PUB) de la Universidad de Guadalajara
             es un sistema centralizado que reúne en un solo espacio toda la
             información relacionada con apoyos económicos, estímulos académicos
@@ -42,46 +95,48 @@ export function HomePage() {
             simplificar el acceso a las convocatorias, estandarizar los procesos
             y ofrecer una experiencia más transparente y eficiente, evitando que
             los alumnos tengan que buscar información dispersa en distintos
-            sitios o dependencias. <br />
+            sitios o dependencias.
+            <br />
             <br />
             La importancia de esta plataforma radica en que facilita la igualdad
             de oportunidades, ya que permite que cualquier estudiante conozca,
             compare y solicite las becas disponibles de manera ágil. Además,
             mejora la gestión institucional al unificar criterios, automatizar
-            trámites y asegurar un seguimiento claro de cada solicitud. Gracias
-            a ello, la comunidad estudiantil puede concentrarse en su desempeño
-            académico mientras accede a apoyos que contribuyen a su permanencia
-            y desarrollo dentro de la universidad.
+            trámites y asegurar un seguimiento claro de cada solicitud.
           </p>
         </div>
       </article>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 my-8 lg:my-16">
+      <section className="my-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:my-16 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           icon="fas fa-award"
           color="brand-slate"
           number="127"
           label="Becas Activas"
         />
+
         <StatCard
           icon="fas fa-users"
           color="brand-cyan2"
           number="3,542"
           label="Estudiantes Beneficiados"
         />
+
         <StatCard
           icon="fas fa-dollar-sign"
           color="accent-magenta"
           number="45"
-          isMoney={true}
+          isMoney
           label="Monto Total Otorgado"
         />
+
         <StatCard
           icon="fas fa-handshake"
           color="brand-slate2"
           number="23"
           label="Instituciones Aliadas"
         />
+
         <StatCard
           icon="fas fa-users"
           color="white"
@@ -90,17 +145,29 @@ export function HomePage() {
         />
       </section>
 
+      <RankingSection
+        mostViewed={mostViewed}
+        leastViewed={leastViewed}
+        loading={rankingLoading}
+        error={rankingError}
+        onConsult={handleRankingConsult}
+      />
+
       <section>
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="font-display text-3xl font-bold">Becas Destacadas</h2>
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="font-display text-3xl font-bold">
+            Becas Destacadas
+          </h2>
+
           <Link
             to={ROUTES.SCHOLARSHIPS}
-            className="text-primary-purple hover:text-primary-pink hover:underline font-semibold transition-colors"
+            className="font-semibold text-primary-purple transition-colors hover:text-primary-pink hover:underline"
           >
             Ver Todas →
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {featuredScholarships.map((scholarship) => (
             <ScholarshipCard
               key={scholarship.id}

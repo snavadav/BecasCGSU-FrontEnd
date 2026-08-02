@@ -1,30 +1,103 @@
-// src/services/analyticsService.js
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+async function parseResponse(response, defaultMessage) {
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data?.detail ||
+        data?.message ||
+        defaultMessage,
+    );
+  }
+
+  return data;
+}
 
 export const AnalyticsService = {
   /**
-   * Registra una visita al sitio. Llamar UNA vez por sesión (ver
-   * hook/uso en App.jsx), no en cada render o clic.
+   * Registra una visita al portal.
    */
   async registerVisit() {
     try {
-      await fetch(`${API_URL}/analytics/visit`, { method: "POST" });
-    } catch (err) {
-      // Si falla el conteo de visitas, no debe romper la app.
-      console.error("No se pudo registrar la visita:", err);
+      await fetch(`${API_URL}/analytics/visit`, {
+        method: "POST",
+      });
+    } catch (error) {
+      console.error(
+        "No se pudo registrar la visita:",
+        error,
+      );
     }
   },
 
   /**
-   * Obtiene el total de visitas registradas.
+   * Obtiene el total de visitas.
    */
   async getTotalVisits() {
-    const response = await fetch(`${API_URL}/analytics/visits`);
-    if (!response.ok) {
-      throw new Error("No se pudo obtener el total de visitas");
-    }
-    const data = await response.json();
-    return data.total_visits;
+    const response = await fetch(
+      `${API_URL}/analytics/visits`,
+    );
+
+    const data = await parseResponse(
+      response,
+      "No se pudo obtener el total de visitas",
+    );
+
+    return data.total_visits ?? 0;
+  },
+
+  /**
+   * Registra que un usuario consultó una beca.
+   */
+  async registerScholarshipClick(
+    scholarshipId,
+    scholarshipTitle,
+  ) {
+    const response = await fetch(
+      `${API_URL}/analytics/scholarships/${encodeURIComponent(
+        scholarshipId,
+      )}/click`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: scholarshipTitle,
+        }),
+      },
+    );
+
+    return parseResponse(
+      response,
+      "No se pudo registrar la consulta de la beca",
+    );
+  },
+
+  /**
+   * Obtiene el Top de becas más y menos consultadas.
+   */
+  async getScholarshipRanking(limit = 5) {
+    const response = await fetch(
+      `${API_URL}/analytics/scholarships/ranking?limit=${limit}`,
+    );
+
+    const data = await parseResponse(
+      response,
+      "No se pudo obtener el ranking",
+    );
+
+    return {
+      mostViewed: data.most_viewed || [],
+      leastViewed: data.least_viewed || [],
+    };
   },
 };

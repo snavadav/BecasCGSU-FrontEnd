@@ -8,13 +8,14 @@ export const Modal = ({
   onClose,
   title,
   children,
+  closeOnBackdrop = true,
 }) => {
   if (!isOpen) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
+      onClick={closeOnBackdrop ? onClose : undefined}
       role="presentation"
     >
       <div
@@ -25,10 +26,7 @@ export const Modal = ({
         aria-labelledby="modal-title"
       >
         <div className="sticky top-0 flex items-center justify-between rounded-t-xl bg-primary-purple px-6 py-4">
-          <h3
-            id="modal-title"
-            className="text-xl font-bold text-white"
-          >
+          <h3 id="modal-title" className="text-xl font-bold text-white">
             {title}
           </h3>
 
@@ -42,9 +40,7 @@ export const Modal = ({
           </button>
         </div>
 
-        <div className="p-6">
-          {children}
-        </div>
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

@@ -61,7 +61,7 @@ export default function AdminPage() {
       // Preparamos los datos de la beca para el formulario de edición:
       // las fechas ISO se recortan a yyyy-mm-dd para el input date,
       // y los requisitos (lista) se convierten a texto con un renglón por requisito.
-setFormData({
+      setFormData({
         title: scholarship.title ?? "",
         description: scholarship.description ?? "",
         university_center_id: scholarship.university_center_id ?? "",
@@ -137,7 +137,7 @@ setFormData({
     if (modalType === "create" || modalType === "edit") {
       setSaving(true);
       try {
-const payload = {
+        const payload = {
           title: formData.title,
           description: formData.description,
           university_center_id: formData.university_center_id,
@@ -443,14 +443,14 @@ const payload = {
       >
         {selectedScholarship && (
           <div className="space-y-4">
-              <div className="mb-4">
-                <h2 className="text-2xl font-bold text-primary-slate mb-2">
-                  {selectedScholarship.title}
-                </h2>
-                <p className="text-gray-500">
-                  {selectedScholarship.university_centers?.name ?? ""}
-                </p>
-              </div>
+            <div className="mb-4">
+              <h2 className="text-2xl font-bold text-primary-slate mb-2">
+                {selectedScholarship.title}
+              </h2>
+              <p className="text-gray-500">
+                {selectedScholarship.university_centers?.name ?? ""}
+              </p>
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-green-50 p-4 rounded-lg border-l-4 border-primary-mint">
@@ -470,12 +470,12 @@ const payload = {
               </div>
             </div>
 
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="text-xs text-gray-500 mb-1">Duración</div>
-                <div className="font-semibold">
-                  {selectedScholarship.duracion ?? "—"}
-                </div>
+            <div className="bg-gray-50 p-3 rounded-lg">
+              <div className="text-xs text-gray-500 mb-1">Duración</div>
+              <div className="font-semibold">
+                {selectedScholarship.duracion ?? "—"}
               </div>
+            </div>
 
             <div className="bg-purple-50 p-4 rounded-lg border-l-4 border-primary-purple">
               <div className="text-sm font-semibold text-gray-700 mb-2">
@@ -486,7 +486,9 @@ const payload = {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="text-xs text-gray-500 mb-1">A quién va dirigido</div>
+                <div className="text-xs text-gray-500 mb-1">
+                  A quién va dirigido
+                </div>
                 <div className="text-sm text-gray-800">
                   {selectedScholarship.target_audience || "—"}
                 </div>
@@ -532,8 +534,6 @@ const payload = {
               <div className="text-sm font-semibold text-gray-700 mb-2">
                 Requisitos
               </div>
-
-                    
 
               {Array.isArray(selectedScholarship.requirements) &&
               selectedScholarship.requirements.length > 0 ? (
@@ -581,6 +581,7 @@ const payload = {
         isOpen={modalType === "create" || modalType === "edit"}
         onClose={closeModal}
         title={modalType === "create" ? "Nueva Beca" : "Editar Beca"}
+        closeOnBackdrop={false}
       >
         <form onSubmit={handleSubmit}>
           <FormField
@@ -602,7 +603,6 @@ const payload = {
             }))}
           />
 
-         
           <FormField
             label="Monto"
             name="monto"

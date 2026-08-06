@@ -13,7 +13,7 @@ export const FormField = ({
   placeholder,
   error,
   icon,
-  iconColor = "text-blue-900", // Valor por defecto
+  iconColor = "text-blue-900",
   helperText,
   className = ""
 }) => {
@@ -67,9 +67,7 @@ export const FormField = ({
           className={inputClass}
         />
       )}
-      {error && (
-        <p className="text-red-500 text-xs mt-1">{error}</p>
-      )}
+      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
       {helperText && !error && (
         <p className="text-xs text-gray-500 mt-1">{helperText}</p>
       )}
@@ -88,8 +86,8 @@ FormField.propTypes = {
   options: PropTypes.array,
   placeholder: PropTypes.string,
   error: PropTypes.string,
-  icon: PropTypes.oneOfType([PropTypes.string, PropTypes.object]), // Ajustado para aceptar objetos también
-  iconColor: PropTypes.string, // Nueva prop
+  icon: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
+  iconColor: PropTypes.string,
   helperText: PropTypes.string,
   className: PropTypes.string,
 };

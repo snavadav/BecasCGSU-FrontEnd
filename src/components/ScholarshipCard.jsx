@@ -23,8 +23,8 @@ const STATUS_COLORS = {
 /**
  * Tarjeta de beca.
  *
- * La tarjeta ya no abre un Modal propio. En su lugar utiliza
- * `onApply(scholarship)`, que abre ApplicationModal desde UserLayout.
+ * Al presionar la tarjeta o el botón "Información",
+ * se abre el modal con los detalles de la beca.
  */
 export const ScholarshipCard = ({
   scholarship,
@@ -104,7 +104,7 @@ export const ScholarshipCard = ({
           openDetails();
         }
       }}
-      aria-label={`Ver detalles de ${scholarship.title}`}
+      aria-label={`Ver información de ${scholarship.title}`}
     >
       <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row">
         <div className="w-full flex-1">
@@ -182,15 +182,14 @@ export const ScholarshipCard = ({
             openDetails();
           }}
           className="w-full rounded-lg bg-primary-purple px-4 py-2 font-semibold text-white transition-all hover:bg-primary-pink active:scale-95 sm:w-auto sm:px-5 sm:py-2.5"
-          aria-label={`Consultar ${scholarship.title}`}
+          aria-label={`Ver información de ${scholarship.title}`}
         >
           <FontAwesomeIcon
             icon="fa-solid fa-circle-info"
             className="mr-2"
           />
-          {isOpen
-            ? "Aplicar"
-            : "Ver detalles"}
+
+          Información
         </button>
       </div>
     </article>

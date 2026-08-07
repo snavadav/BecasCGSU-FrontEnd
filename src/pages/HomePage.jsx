@@ -12,6 +12,7 @@ import Scholarships from "../mocks/scholarships.json";
 import girlHomepage from "../assets/home_page_girl.png";
 import { useTotalVisits } from "../hooks/useTotalVisits";
 import { AnalyticsService } from "../services/analyticsServices";
+import api from "../api/axios";
 
 /**
  * Página principal del portal.
@@ -24,6 +25,9 @@ export function HomePage() {
   const [leastViewed, setLeastViewed] = useState([]);
   const [rankingLoading, setRankingLoading] = useState(true);
   const [rankingError, setRankingError] = useState("");
+  const [centers, setCenters] = useState([]);
+  const [mostViewedCenterId, setMostViewedCenterId] = useState("");
+  const [leastViewedCenterId, setLeastViewedCenterId] = useState("");
 
   const featuredScholarships = Scholarships.filter(
     (scholarship) => scholarship.featured,
@@ -34,11 +38,13 @@ export function HomePage() {
       setRankingLoading(true);
       setRankingError("");
 
-      const ranking =
-        await AnalyticsService.getScholarshipRanking(5);
+      const [mostViewedRanking, leastViewedRanking] = await Promise.all([
+        AnalyticsService.getScholarshipRanking(5, mostViewedCenterId),
+        AnalyticsService.getScholarshipRanking(5, leastViewedCenterId),
+      ]);
 
-      setMostViewed(ranking.mostViewed);
-      setLeastViewed(ranking.leastViewed);
+      setMostViewed(mostViewedRanking.mostViewed);
+      setLeastViewed(leastViewedRanking.leastViewed);
     } catch (error) {
       console.error(
         "No se pudo cargar el ranking:",
@@ -52,11 +58,17 @@ export function HomePage() {
     } finally {
       setRankingLoading(false);
     }
-  }, []);
+  }, [mostViewedCenterId, leastViewedCenterId]);
 
   useEffect(() => {
     loadRanking();
   }, [loadRanking]);
+
+  useEffect(() => {
+    api.get("/university-centers")
+      .then((response) => setCenters(response.data))
+      .catch((error) => console.error("No se pudieron cargar los centros", error));
+  }, []);
 
   const handleRankingConsult = async (scholarship) => {
     await handleApply(scholarship);
@@ -151,6 +163,11 @@ export function HomePage() {
         loading={rankingLoading}
         error={rankingError}
         onConsult={handleRankingConsult}
+        centers={centers}
+        mostViewedCenterId={mostViewedCenterId}
+        leastViewedCenterId={leastViewedCenterId}
+        onMostViewedCenterChange={setMostViewedCenterId}
+        onLeastViewedCenterChange={setLeastViewedCenterId}
       />
 
       <section>

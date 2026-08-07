@@ -45,11 +45,6 @@ export const NavBar = ({ isAdmin, onLinkClick, mobile }) => {
         navigate('/login');
     };
 
-    const handleLogin = () => {
-        if (onLinkClick) onLinkClick();
-        navigate('/login');
-    };
-
     return (
         <nav className={mobile ? 'flex flex-col gap-2 pb-4' : 'hidden md:flex items-center gap-4 lg:gap-6'}>
             {links.map(link => {

@@ -15,7 +15,8 @@ export const FormField = ({
   icon,
   iconColor = "text-blue-900",
   helperText,
-  className = ""
+  className = "",
+  disabled = false,
 }) => {
   const baseInputClass = "w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg focus:outline-none focus:border-blue-500 text-sm sm:text-base";
   const inputClass = error
@@ -39,6 +40,7 @@ export const FormField = ({
           placeholder={placeholder}
           className={`${inputClass} resize-none`}
           rows="4"
+          disabled={disabled}
         />
       ) : type === "select" ? (
         <select
@@ -47,6 +49,7 @@ export const FormField = ({
           onChange={onChange}
           required={required}
           className={inputClass}
+          disabled={disabled}
         >
           <option value="">Selecciona una opción</option>
           {options.map((option, index) => (
@@ -65,6 +68,7 @@ export const FormField = ({
           required={required}
           placeholder={placeholder}
           className={inputClass}
+          disabled={disabled}
         />
       )}
       {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
@@ -90,4 +94,5 @@ FormField.propTypes = {
   iconColor: PropTypes.string,
   helperText: PropTypes.string,
   className: PropTypes.string,
+  disabled: PropTypes.bool,
 };

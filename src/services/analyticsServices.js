@@ -85,9 +85,11 @@ export const AnalyticsService = {
   /**
    * Obtiene el Top de becas más y menos consultadas.
    */
-  async getScholarshipRanking(limit = 5) {
+  async getScholarshipRanking(limit = 5, universityCenterId = "") {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (universityCenterId) params.set("university_center_id", universityCenterId);
     const response = await fetch(
-      `${API_URL}/analytics/scholarships/ranking?limit=${limit}`,
+      `${API_URL}/analytics/scholarships/ranking?${params.toString()}`,
     );
 
     const data = await parseResponse(

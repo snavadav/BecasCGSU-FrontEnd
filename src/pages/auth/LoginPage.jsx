@@ -31,6 +31,7 @@ export default function LoginPage() {
             navigate(ROUTES.ADMIN);
             break;
           case USER_ROLES.SUB_ADMIN:
+          case USER_ROLES.REVIEWER:
             navigate(ROUTES.SUB_ADMIN);
             break;
           default:

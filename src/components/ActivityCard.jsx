@@ -54,7 +54,6 @@ const COLOR_CLASSES = {
  */
 export const ActivityCard = ({ 
   icon, 
-  iconColor = 'blue-500', 
   borderColor = 'blue-500',
   title, 
   description 

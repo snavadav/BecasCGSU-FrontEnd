@@ -5,7 +5,7 @@ import { FormField } from "../../components/FormField";
 import { ProgressBar } from "../../components/ProgressBar";
 import { ActivityCard } from "../../components/ActivityCard";
 import api from "../../api/axios";
-import usersData from "../../mocks/usersAdmin.json";
+import { useAuth } from "../../context/useAuth";
 
 // Etiquetas en español para los estados que maneja el backend
 const STATUS_LABELS = {
@@ -39,18 +39,20 @@ const PREDEFINED_FREQUENCIES = [
 ];
 
 // Componente AdminPage
-export default function AdminPage() {
+export default function AdminPage({ campusOnly = false }) {
+  const { user } = useAuth();
+  const readOnly = campusOnly && user?.role === "reviewer";
   const [activeSection, setActiveSection] = useState("overview");
   const [scholarships, setScholarships] = useState([]);
   const [centers, setCenters] = useState([]);
-  const [types, setTypes] = useState([]);
-  const [users, setUsers] = useState(usersData);
+  const [users, setUsers] = useState([]);
   const [modalType, setModalType] = useState(null);
   const [selectedScholarship, setSelectedScholarship] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
   const [formData, setFormData] = useState({});
   const [saving, setSaving] = useState(false);
   const [selectedCenterId, setSelectedCenterId] = useState("");
+  const [activityHistory, setActivityHistory] = useState([]);
 
   const summaryScholarships = selectedCenterId
     ? scholarships.filter(
@@ -72,7 +74,9 @@ export default function AdminPage() {
 
   const loadScholarships = async () => {
     try {
-      const { data } = await api.get("/scholarships");
+      const { data } = await api.get(
+        campusOnly ? "/management/scholarships" : "/scholarships",
+      );
       setScholarships(data);
     } catch (error) {
       console.error(error);
@@ -80,17 +84,41 @@ export default function AdminPage() {
     }
   };
 
+  const loadUsers = async () => {
+    try {
+      const { data } = await api.get("/admin/users");
+      setUsers(data.data);
+    } catch (error) {
+      console.error(error);
+      alert("No se pudieron cargar los usuarios");
+    }
+  };
+
+  const loadActivityHistory = async () => {
+    if (!campusOnly) return;
+    try {
+      const { data } = await api.get("/management/summary");
+      setActivityHistory(data.history ?? []);
+    } catch (error) {
+      console.error("No se pudo cargar el historial de becas", error);
+    }
+  };
+
   useEffect(() => {
     loadScholarships();
+    if (!campusOnly) loadUsers();
+    if (campusOnly) loadActivityHistory();
     api
       .get("/university-centers")
       .then((r) => setCenters(r.data))
       .catch(console.error);
-    api
-      .get("/scholarship-types")
-      .then((r) => setTypes(r.data))
-      .catch(console.error);
+  // La carga inicial se ejecuta una sola vez; el proveedor de autenticación ya resolvió el usuario.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (campusOnly && user?.campus) setSelectedCenterId(user.campus);
+  }, [campusOnly, user?.campus]);
 
   // --- MODALES ---
 
@@ -142,7 +170,7 @@ export default function AdminPage() {
       setFormData({
         title: "",
         description: "",
-        university_center_id: "",
+        university_center_id: campusOnly ? user?.campus ?? "" : "",
         requirements: "",
         monto: "",
         duracion: "",
@@ -164,16 +192,18 @@ export default function AdminPage() {
     setModalType(type);
     setSelectedUser(user);
     setFormData(
-      user || {
-        nombre: "",
-        cargo: "",
+      user ? {
+        full_name: user.full_name ?? "",
         email: "",
-        telefono: "",
-        rol: "Revisor",
-        estado: "Activo",
-        departamento: "",
-        fechaIngreso: "",
-        permisos: "",
+        password: "",
+        role: user.role ?? "reviewer",
+        campus: user.campus ?? "",
+      } : {
+        full_name: "",
+        email: "",
+        password: "",
+        role: "reviewer",
+        campus: "",
       },
     );
   };
@@ -250,6 +280,7 @@ const payload = {
           await api.put(`/scholarships/${selectedScholarship.id}`, payload);
         }
         await loadScholarships();
+        await loadActivityHistory();
         closeModal();
       } catch (error) {
         console.error(error);
@@ -260,17 +291,27 @@ const payload = {
       return;
     }
 
-    // Usuarios: siguen con datos de prueba (pendiente conectar a la API)
-    if (modalType === "createUser") {
-      setUsers([...users, { ...formData, id: users.length + 1 }]);
-    } else if (modalType === "editUser") {
-      setUsers(
-        users.map((u) =>
-          u.id === selectedUser.id ? { ...formData, id: u.id } : u,
-        ),
-      );
+    if (modalType === "createUser" || modalType === "editUser") {
+      setSaving(true);
+      try {
+        const payload = {
+          full_name: formData.full_name,
+          role: formData.role,
+          campus: formData.role === "admin" ? null : formData.campus,
+        };
+        if (modalType === "createUser") {
+          await api.post("/admin/users", { ...payload, email: formData.email, password: formData.password });
+        } else {
+          await api.put(`/admin/users/${selectedUser.id}`, payload);
+        }
+        await loadUsers();
+        closeModal();
+      } catch (error) {
+        alert(error.response?.data?.detail ?? "Error al guardar el usuario");
+      } finally {
+        setSaving(false);
+      }
     }
-    closeModal();
   };
 
   // --- ELIMINAR BECA ---
@@ -285,31 +326,41 @@ const payload = {
     try {
       await api.delete(`/scholarships/${scholarship.id}`);
       await loadScholarships();
+      await loadActivityHistory();
     } catch (error) {
       console.error(error);
       alert(error.response?.data?.detail ?? "Error al eliminar la beca");
     }
   };
 
-  const getStatusColor = (estado) => {
-    const colors = {
-      Aprobada: "bg-green-500",
-      "En Proceso": "bg-yellow-500",
-      Rechazada: "bg-red-500",
-      Activo: "bg-green-500",
-      Inactivo: "bg-gray-500",
-    };
-    return colors[estado] || "bg-gray-500";
-  };
-
   const getRoleColor = (rol) => {
     const colors = {
-      Administrador: "bg-red-500",
-      Subadministrador: "bg-blue-500",
-      Revisor: "bg-purple-500",
+      admin: "bg-red-500",
+      campus_admin: "bg-blue-500",
+      reviewer: "bg-purple-500",
     };
     return colors[rol] || "bg-gray-500";
   };
+
+  const handleToggleUserStatus = async (managedUser) => {
+    const nextStatus = managedUser.is_active === false;
+    const action = nextStatus ? "activar" : "desactivar";
+    if (!window.confirm(`¿Deseas ${action} la cuenta de ${managedUser.full_name || managedUser.email}?`)) return;
+
+    try {
+      await api.put(`/admin/users/${managedUser.id}`, { is_active: nextStatus });
+      await loadUsers();
+    } catch (error) {
+      alert(error.response?.data?.detail ?? `No se pudo ${action} la cuenta`);
+    }
+  };
+
+  const roleLabel = (role) => ({
+    admin: "Administrador",
+    campus_admin: "Subadministrador",
+    reviewer: "Revisor",
+    student: "Estudiante",
+  }[role] ?? role);
 
   return (
     <>
@@ -318,7 +369,7 @@ const payload = {
           <i className="fas fa-cog mr-3"></i>Panel de Administración
         </h1>
         <p className="text-lg opacity-90">
-          Gestión integral del sistema de becas
+          {campusOnly ? "Gestión de becas de tu centro universitario" : "Gestión integral del sistema de becas"}
         </p>
       </section>
 
@@ -343,16 +394,18 @@ const payload = {
         >
           <i className="fas fa-award mr-2"></i>Gestión de Becas
         </button>
-        <button
-          onClick={() => setActiveSection("users")}
-          className={`px-6 py-3 rounded-lg font-semibold whitespace-nowrap transition-all ${
-            activeSection === "users"
-              ? "bg-primary-purple text-white"
-              : "bg-white border border-gray-300 hover:bg-gray-50"
-          }`}
-        >
-          <i className="fas fa-users mr-2"></i>Usuarios
-        </button>
+        {!campusOnly && (
+          <button
+            onClick={() => setActiveSection("users")}
+            className={`px-6 py-3 rounded-lg font-semibold whitespace-nowrap transition-all ${
+              activeSection === "users"
+                ? "bg-primary-purple text-white"
+                : "bg-white border border-gray-300 hover:bg-gray-50"
+            }`}
+          >
+            <i className="fas fa-users mr-2"></i>Usuarios
+          </button>
+        )}
       </nav>
 
       {activeSection === "overview" && (
@@ -372,9 +425,10 @@ const payload = {
                 id="summary-center"
                 value={selectedCenterId}
                 onChange={(event) => setSelectedCenterId(event.target.value)}
+                disabled={campusOnly}
                 className="w-full cursor-pointer appearance-none rounded-lg border border-primary-purple bg-white py-3 pl-11 pr-10 font-semibold text-primary-slate shadow-sm transition-all hover:border-primary-pink focus:outline-none focus:ring-2 focus:ring-primary-purple"
               >
-                <option value="">Todos los centros universitarios</option>
+                {!campusOnly && <option value="">Todos los centros universitarios</option>}
 
                 {centers.map((center) => (
                   <option key={center.id} value={center.id}>
@@ -424,6 +478,36 @@ const payload = {
               label="Presupuesto Ejercido"
             />
           </div>
+
+          {campusOnly && (
+            <section className="bg-white rounded-lg shadow-sm p-6">
+              <h3 className="text-xl font-bold text-primary-purple mb-4">
+                Actividad reciente de tu centro
+              </h3>
+              <div className="space-y-3">
+                {activityHistory.length === 0 && (
+                  <p className="text-gray-500">Aún no hay movimientos registrados.</p>
+                )}
+                {activityHistory.map((activity) => {
+                  const action = {
+                    created: { title: "Beca creada", icon: "fa-plus-circle", color: "green-500" },
+                    updated: { title: "Beca modificada", icon: "fa-pen", color: "blue-500" },
+                    deleted: { title: "Beca eliminada", icon: "fa-trash", color: "red-500" },
+                  }[activity.action];
+                  return (
+                    <ActivityCard
+                      key={activity.id}
+                      icon={action?.icon ?? "fa-circle-info"}
+                      iconColor={action?.color ?? "blue-500"}
+                      borderColor={action?.color ?? "blue-500"}
+                      title={action?.title ?? "Movimiento de beca"}
+                      description={`${activity.scholarship_title} · ${new Date(activity.created_at).toLocaleString("es-MX")}`}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/*
           
@@ -484,12 +568,14 @@ const payload = {
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           <div className="bg-primary-purple text-white px-6 py-4 flex justify-between items-center">
             <h3 className="text-xl font-bold text-white">Gestión de Becas</h3>
-            <button
-              onClick={() => openModal("create")}
-              className="px-4 py-2 bg-primary-mint rounded-lg font-semibold hover:bg-primary-cyan transition-all"
-            >
-              <i className="fas fa-plus mr-2"></i>Nueva Beca
-            </button>
+            {!readOnly && (
+              <button
+                onClick={() => openModal("create")}
+                className="px-4 py-2 bg-primary-mint rounded-lg font-semibold hover:bg-primary-cyan transition-all"
+              >
+                <i className="fas fa-plus mr-2"></i>Nueva Beca
+              </button>
+            )}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -551,18 +637,22 @@ const payload = {
                         >
                           Ver
                         </button>
-                        <button
-                          onClick={() => openModal("edit", s)}
-                          className="px-3 py-1 bg-primary-purple text-white rounded text-sm font-semibold"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          onClick={() => handleDeleteScholarship(s)}
-                          className="px-3 py-1 bg-primary-pink text-white rounded text-sm font-semibold"
-                        >
-                          Eliminar
-                        </button>
+                        {!readOnly && (
+                          <>
+                            <button
+                              onClick={() => openModal("edit", s)}
+                              className="px-3 py-1 bg-primary-purple text-white rounded text-sm font-semibold"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              onClick={() => handleDeleteScholarship(s)}
+                              className="px-3 py-1 bg-primary-pink text-white rounded text-sm font-semibold"
+                            >
+                              Eliminar
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -736,6 +826,8 @@ const payload = {
             type="select"
             value={formData.university_center_id || ""}
             onChange={handleChange}
+            disabled={campusOnly}
+            helperText={campusOnly ? "El centro se asigna desde tu cuenta y no se puede cambiar." : undefined}
             options={centers.map((center) => ({
               value: center.id,
               label: center.acronym
@@ -1006,22 +1098,22 @@ const payload = {
                     className="border-b border-gray-200 hover:bg-gray-50"
                   >
                     <td className="px-6 py-4">
-                      <div className="font-semibold">{user.nombre}</div>
-                      <div className="text-sm text-gray-700">{user.cargo}</div>
+                      <div className="font-semibold">{user.full_name || "Sin nombre"}</div>
+                      <div className="text-sm text-gray-700">
+                        {centers.find((center) => String(center.id) === String(user.campus))?.acronym || "Sin centro asignado"}
+                      </div>
                     </td>
                     <td className="px-6 py-4">{user.email}</td>
                     <td className="px-6 py-4">
                       <span
-                        className={`px-3 py-1 ${getRoleColor(user.rol)} text-white rounded-full text-xs font-semibold`}
+                        className={`px-3 py-1 ${getRoleColor(user.role)} text-white rounded-full text-xs font-semibold`}
                       >
-                        {user.rol}
+                        {roleLabel(user.role)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span
-                        className={`px-3 py-1 ${getStatusColor(user.estado)} text-white rounded-full text-xs font-semibold`}
-                      >
-                        {user.estado}
+                      <span className={`px-3 py-1 ${user.is_active !== false ? "bg-green-500" : "bg-gray-500"} text-white rounded-full text-xs font-semibold`}>
+                        {user.is_active !== false ? "Activo" : "Inactivo"}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -1038,6 +1130,14 @@ const payload = {
                         >
                           Editar
                         </button>
+                        {["campus_admin", "reviewer"].includes(user.role) && (
+                          <button
+                            onClick={() => handleToggleUserStatus(user)}
+                            className={`px-3 py-1 rounded text-sm font-semibold text-white ${user.is_active !== false ? "bg-red-600" : "bg-green-600"}`}
+                          >
+                            {user.is_active !== false ? "Desactivar" : "Activar"}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -1056,8 +1156,8 @@ const payload = {
         {selectedUser && (
           <div className="space-y-4">
             <div className="bg-primary-purple text-white p-4 rounded-lg">
-              <h2 className="text-2xl font-bold mb-1">{selectedUser.nombre}</h2>
-              <p className="text-purple-100">{selectedUser.cargo}</p>
+              <h2 className="text-2xl font-bold mb-1">{selectedUser.full_name || "Sin nombre"}</h2>
+              <p className="text-purple-100">{roleLabel(selectedUser.role)}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -1068,8 +1168,8 @@ const payload = {
                 </div>
               </div>
               <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="text-xs text-gray-500 mb-1">Teléfono</div>
-                <div className="font-semibold">{selectedUser.telefono}</div>
+                <div className="text-xs text-gray-500 mb-1">Centro Universitario</div>
+                <div className="font-semibold">{centers.find((center) => String(center.id) === String(selectedUser.campus))?.name || "No aplica"}</div>
               </div>
             </div>
 
@@ -1077,35 +1177,16 @@ const payload = {
               <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-primary-cyan">
                 <div className="text-xs text-gray-700 mb-1">Rol</div>
                 <span
-                  className={`px-3 py-1 ${getRoleColor(selectedUser.rol)} text-white rounded-full text-xs font-semibold`}
+                  className={`px-3 py-1 ${getRoleColor(selectedUser.role)} text-white rounded-full text-xs font-semibold`}
                 >
-                  {selectedUser.rol}
+                  {roleLabel(selectedUser.role)}
                 </span>
               </div>
               <div className="bg-green-50 p-4 rounded-lg border-l-4 border-primary-mint">
                 <div className="text-xs text-gray-600 mb-1">Estado</div>
-                <span
-                  className={`px-3 py-1 ${getStatusColor(selectedUser.estado)} text-white rounded-full text-xs font-semibold`}
-                >
-                  {selectedUser.estado}
+                <span className={`px-3 py-1 ${selectedUser.is_active !== false ? "bg-green-500" : "bg-gray-500"} text-white rounded-full text-xs font-semibold`}>
+                  {selectedUser.is_active !== false ? "Activo" : "Inactivo"}
                 </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="text-xs text-gray-500 mb-1">Departamento</div>
-                <div className="font-semibold">{selectedUser.departamento}</div>
-              </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="text-xs text-gray-500 mb-1">
-                  Fecha de Ingreso
-                </div>
-                <div className="font-semibold">
-                  {new Date(selectedUser.fechaIngreso).toLocaleDateString(
-                    "es-MX",
-                  )}
-                </div>
               </div>
             </div>
 
@@ -1121,17 +1202,10 @@ const payload = {
         <form onSubmit={handleSubmit}>
           <FormField
             label="Nombre Completo"
-            name="nombre"
-            value={formData.nombre || ""}
+            name="full_name"
+            value={formData.full_name || ""}
             onChange={handleChange}
             placeholder="Ej. Dr Juan Pérez López"
-          />
-          <FormField
-            label="Cargo"
-            name="cargo"
-            value={formData.cargo || ""}
-            onChange={handleChange}
-              placeholder="Ej. Coordinador de Becas"
           />
           <FormField
             label="Email"
@@ -1140,61 +1214,41 @@ const payload = {
             value={formData.email || ""}
             onChange={handleChange}
             placeholder="Ej. juan.perez@udg.mx"
+            required={modalType === "createUser"}
           />
-          <FormField
-            label="Teléfono"
-            name="telefono"
-            value={formData.telefono || ""}
-            onChange={handleChange}
-              placeholder="Ej. 3312345678"
-          />
+          {modalType === "createUser" && (
+            <FormField label="Contraseña temporal" name="password" type="password" value={formData.password || ""} onChange={handleChange} placeholder="Mínimo 8 caracteres" />
+          )}
           <div className="mb-4">
             <label className="block text-sm font-semibold mb-2">Rol</label>
             <select
-              name="rol"
-              value={formData.rol || ""}
+              name="role"
+              value={formData.role || ""}
               onChange={handleChange}
               required
               className="w-full px-3 py-2 border rounded-lg"
             >
-              <option value="Revisor">Revisor</option>
-              <option value="Subadministrador">Subadministrador</option>
-              <option value="Administrador">Administrador</option>
+              <option value="reviewer">Revisor</option>
+              <option value="campus_admin">Subadministrador</option>
+              <option value="admin">Administrador</option>
             </select>
           </div>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Estado</label>
-            <select
-              name="estado"
-              value={formData.estado || ""}
+          {formData.role !== "admin" && (
+            <FormField
+              label="Centro Universitario"
+              name="campus"
+              type="select"
+              value={formData.campus || ""}
               onChange={handleChange}
-              required
-              className="w-full px-3 py-2 border rounded-lg"
-            >
-              <option value="Activo">Activo</option>
-              <option value="Inactivo">Inactivo</option>
-            </select>
-          </div>
-          <FormField
-            label="Departamento"
-            name="departamento"
-            value={formData.departamento || ""}
-            onChange={handleChange}
-              placeholder="Ej. Coordinación de Servicios Estudiantiles"
-          />
-          <FormField
-            label="Fecha de Ingreso"
-            name="fechaIngreso"
-            type="date"
-            value={formData.fechaIngreso || ""}
-            onChange={handleChange}
-          />
+              options={centers.map((center) => ({ value: center.id, label: center.acronym ? `${center.acronym} — ${center.name}` : center.name }))}
+            />
+          )}
           <div className="flex gap-3 mt-6">
             <button
               type="submit"
               className="flex-1 px-4 py-2 bg-primary-purple text-white rounded-lg font-semibold hover:bg-primary-pink"
             >
-              {modalType === "createUser" ? "Crear" : "Guardar"}
+              {saving ? "Guardando..." : modalType === "createUser" ? "Crear" : "Guardar"}
             </button>
             <button
               type="button"

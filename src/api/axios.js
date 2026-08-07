@@ -9,7 +9,7 @@ const baseURL =
 
 // Creamos una instancia base
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+  baseURL,
   headers: {
     'Content-Type': 'application/json'
   }

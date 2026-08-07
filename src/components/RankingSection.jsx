@@ -14,6 +14,9 @@ function RankingList({
   scholarships,
   variant,
   onConsult,
+  centers,
+  selectedCenterId,
+  onCenterChange,
 }) {
   const isMostViewed = variant === "most";
 
@@ -40,9 +43,20 @@ function RankingList({
           </p>
         </div>
 
-        <span className="whitespace-nowrap rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">
-          Top 5
-        </span>
+        <div className="flex flex-col items-end gap-2">
+          <span className="whitespace-nowrap rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">Top 5</span>
+          <select
+            value={selectedCenterId}
+            onChange={(event) => onCenterChange(event.target.value)}
+            aria-label={`Filtrar ${title} por centro universitario`}
+            className="max-w-44 rounded-lg bg-white px-2 py-1.5 text-xs font-semibold text-primary-slate outline-none"
+          >
+            <option value="">Todos los centros</option>
+            {centers.map((center) => (
+              <option key={center.id} value={center.id}>{center.acronym || center.name}</option>
+            ))}
+          </select>
+        </div>
       </header>
 
       <div className="divide-y divide-gray-100">
@@ -119,6 +133,9 @@ RankingList.propTypes = {
   ).isRequired,
   variant: PropTypes.oneOf(["most", "least"]).isRequired,
   onConsult: PropTypes.func.isRequired,
+  centers: PropTypes.array.isRequired,
+  selectedCenterId: PropTypes.string.isRequired,
+  onCenterChange: PropTypes.func.isRequired,
 };
 
 export function RankingSection({
@@ -127,6 +144,11 @@ export function RankingSection({
   loading,
   error,
   onConsult,
+  centers,
+  mostViewedCenterId,
+  leastViewedCenterId,
+  onMostViewedCenterChange,
+  onLeastViewedCenterChange,
 }) {
   if (loading) {
     return (
@@ -161,6 +183,9 @@ export function RankingSection({
         scholarships={mostViewed}
         variant="most"
         onConsult={onConsult}
+        centers={centers}
+        selectedCenterId={mostViewedCenterId}
+        onCenterChange={onMostViewedCenterChange}
       />
 
       <RankingList
@@ -170,6 +195,9 @@ export function RankingSection({
         scholarships={leastViewed}
         variant="least"
         onConsult={onConsult}
+        centers={centers}
+        selectedCenterId={leastViewedCenterId}
+        onCenterChange={onLeastViewedCenterChange}
       />
     </section>
   );
@@ -181,4 +209,9 @@ RankingSection.propTypes = {
   loading: PropTypes.bool.isRequired,
   error: PropTypes.string,
   onConsult: PropTypes.func.isRequired,
+  centers: PropTypes.array.isRequired,
+  mostViewedCenterId: PropTypes.string.isRequired,
+  leastViewedCenterId: PropTypes.string.isRequired,
+  onMostViewedCenterChange: PropTypes.func.isRequired,
+  onLeastViewedCenterChange: PropTypes.func.isRequired,
 };

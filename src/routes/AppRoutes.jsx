@@ -4,7 +4,6 @@ import AdminPage from "../pages/admin/AdminPage";
 import { ApplicationsPage } from "../pages/ApplicationsPage";
 import { ContactPage } from "../pages/ContactPage";
 import { ScholarshipsPage } from "../pages/ScholarshipsPage";
-import { SubAdminPanel } from "../pages/SubAdminPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 import LoginPage from "../pages/auth/LoginPage";
 import { AuthProvider } from "../context/AuthContext";
@@ -50,8 +49,8 @@ export default function AppRoutes() {
           <Route
             path="/subadmin"
             element={
-              <ProtectedRoute allowedRoles={["subadmin"]}>
-                <SubAdminPanel />
+              <ProtectedRoute allowedRoles={["campus_admin", "reviewer"]}>
+                <AdminPage campusOnly />
               </ProtectedRoute>
             }
           />

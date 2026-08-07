@@ -17,7 +17,8 @@ export const ROUTES = {
 export const USER_ROLES = {
   STUDENT: 'student',
   ADMIN: 'admin',
-  SUB_ADMIN: 'subadmin',
+  SUB_ADMIN: 'campus_admin',
+  REVIEWER: 'reviewer',
 };
 
 export const SCHOLARSHIP_STATUS = {

@@ -15,6 +15,27 @@ const STATUS_LABELS = {
   archived: "Archivada",
 };
 
+const getSemesterStart = (date = new Date()) => {
+  const year = date.getFullYear();
+  const isFirstHalf = date.getMonth() < 6; // Ene(0)-Jun(5)
+  return isFirstHalf ? new Date(year, 0, 1) : new Date(year, 6, 1);
+};
+
+const formatRelativeTime = (dateString) => {
+  const date = new Date(dateString);
+  const diffMs = new Date() - date;
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMin < 1) return "Justo ahora";
+  if (diffMin < 60) return `Hace ${diffMin} min`;
+  if (diffHours < 24) return `Hace ${diffHours} h`;
+  if (diffDays === 1) return "Ayer";
+  if (diffDays < 7) return `Hace ${diffDays} días`;
+  return date.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
+};
+
 const SUPPORT_TYPE_OPTIONS = [
   { value: "Monetaria", label: "Monetaria" },
   { value: "Alimentaria", label: "Alimentaria" },
@@ -52,7 +73,6 @@ export default function AdminPage({ campusOnly = false }) {
   const [formData, setFormData] = useState({});
   const [saving, setSaving] = useState(false);
   const [selectedCenterId, setSelectedCenterId] = useState("");
-  const [activityHistory, setActivityHistory] = useState([]);
 
   const summaryScholarships = selectedCenterId
     ? scholarships.filter(
@@ -72,17 +92,20 @@ export default function AdminPage({ campusOnly = false }) {
 
   // --- CARGA DE DATOS DESDE LA API ---
 
-  const loadScholarships = async () => {
-    try {
-      const { data } = await api.get(
-        campusOnly ? "/management/scholarships" : "/scholarships",
-      );
-      setScholarships(data);
-    } catch (error) {
-      console.error(error);
-      alert("No se pudieron cargar las becas");
-    }
-  };
+const loadScholarships = async () => {
+  try {
+    const { data } = await api.get("/scholarships");
+    const filtered = campusOnly
+      ? data.filter(
+          (s) => String(s.university_center_id) === String(user?.campus),
+        )
+      : data;
+    setScholarships(filtered);
+  } catch (error) {
+    console.error(error);
+    alert("No se pudieron cargar las becas");
+  }
+};
 
   const loadUsers = async () => {
     try {
@@ -94,20 +117,9 @@ export default function AdminPage({ campusOnly = false }) {
     }
   };
 
-  const loadActivityHistory = async () => {
-    if (!campusOnly) return;
-    try {
-      const { data } = await api.get("/management/summary");
-      setActivityHistory(data.history ?? []);
-    } catch (error) {
-      console.error("No se pudo cargar el historial de becas", error);
-    }
-  };
-
   useEffect(() => {
     loadScholarships();
     if (!campusOnly) loadUsers();
-    if (campusOnly) loadActivityHistory();
     api
       .get("/university-centers")
       .then((r) => setCenters(r.data))
@@ -188,22 +200,23 @@ export default function AdminPage({ campusOnly = false }) {
     }
   };
 
-  const openUserModal = (type, user = null) => {
+const openUserModal = (type, user = null) => {
     setModalType(type);
     setSelectedUser(user);
     setFormData(
       user ? {
         full_name: user.full_name ?? "",
-        email: "",
-        password: "",
+        email: user.email ?? "",
         role: user.role ?? "reviewer",
         campus: user.campus ?? "",
+        is_active: user.is_active !== false,
       } : {
         full_name: "",
         email: "",
         password: "",
         role: "reviewer",
         campus: "",
+        is_active: true,
       },
     );
   };
@@ -280,7 +293,6 @@ const payload = {
           await api.put(`/scholarships/${selectedScholarship.id}`, payload);
         }
         await loadScholarships();
-        await loadActivityHistory();
         closeModal();
       } catch (error) {
         console.error(error);
@@ -298,11 +310,16 @@ const payload = {
           full_name: formData.full_name,
           role: formData.role,
           campus: formData.role === "admin" ? null : formData.campus,
+
+          is_active: formData.is_active === true || formData.is_active === "true"
         };
         if (modalType === "createUser") {
           await api.post("/admin/users", { ...payload, email: formData.email, password: formData.password });
         } else {
-          await api.put(`/admin/users/${selectedUser.id}`, payload);
+          await api.put(`/admin/users/${selectedUser.id}`, {
+            ...payload,
+            is_active: formData.is_active === 'true' || formData.is_active === true,
+          });
         }
         await loadUsers();
         closeModal();
@@ -326,7 +343,6 @@ const payload = {
     try {
       await api.delete(`/scholarships/${scholarship.id}`);
       await loadScholarships();
-      await loadActivityHistory();
     } catch (error) {
       console.error(error);
       alert(error.response?.data?.detail ?? "Error al eliminar la beca");
@@ -340,6 +356,16 @@ const payload = {
       reviewer: "bg-purple-500",
     };
     return colors[rol] || "bg-gray-500";
+  };
+
+  const getStatusColor = (status) => {
+  const colors = {
+    active: "bg-primary-mint",
+    closed: "bg-red-500",
+    draft: "bg-gray-500",
+    archived: "bg-gray-500",
+  };
+  return colors[status] || "bg-gray-500";
   };
 
   const handleToggleUserStatus = async (managedUser) => {
@@ -362,11 +388,23 @@ const payload = {
     student: "Estudiante",
   }[role] ?? role);
 
+  const handleDeleteUser = async (userToDelete) => {
+    if (!window.confirm(`¿Deseas eliminar permanentemente al usuario "${userToDelete.full_name || userToDelete.email}"? Esta acción no se puede deshacer.`)) return;
+
+    try {
+      await api.delete(`/admin/users/${userToDelete.id}`);
+      alert("Usuario eliminado correctamente");
+      await loadUsers();
+    } catch (error) {
+      alert(error.response?.data?.detail ?? "No se pudo eliminar el usuario");
+    }
+  };
+
   return (
     <>
       <section className="bg-primary-purple text-white rounded-lg px-8 py-16 md:px-16 mb-8 text-center">
         <h1 className="text-4xl font-bold mb-2 text-white">
-          <i className="fas fa-cog mr-3"></i>Panel de Administración
+          Panel de Administración
         </h1>
         <p className="text-lg opacity-90">
           {campusOnly ? "Gestión de becas de tu centro universitario" : "Gestión integral del sistema de becas"}
@@ -382,7 +420,7 @@ const payload = {
               : "bg-white border border-gray-300 hover:bg-gray-50"
           }`}
         >
-          <i className="fas fa-chart-line mr-2"></i>Resumen
+          Resumen
         </button>
         <button
           onClick={() => setActiveSection("scholarships")}
@@ -392,7 +430,7 @@ const payload = {
               : "bg-white border border-gray-300 hover:bg-gray-50"
           }`}
         >
-          <i className="fas fa-award mr-2"></i>Gestión de Becas
+          Gestión de Becas
         </button>
         {!campusOnly && (
           <button
@@ -403,7 +441,7 @@ const payload = {
                 : "bg-white border border-gray-300 hover:bg-gray-50"
             }`}
           >
-            <i className="fas fa-users mr-2"></i>Usuarios
+            Usuarios
           </button>
         )}
       </nav>
@@ -418,29 +456,24 @@ const payload = {
               Centro Universitario
             </label>
 
-            <div className="relative w-full max-w-md">
-              <i className="fas fa-university pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary-purple"></i>
+          <div className="relative w-full max-w-md">
+            <select
+              id="summary-center"
+              value={selectedCenterId}
+              onChange={(event) => setSelectedCenterId(event.target.value)}
+              disabled={campusOnly}
+              className="w-full cursor-pointer appearance-none rounded-lg border border-gray-400 bg-white py-3 pl-4 pr-10 font-semibold text-primary-slate shadow-sm transition-all hover:border-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500"
+            >
+              {!campusOnly && <option value="">Todos los centros universitarios</option>}
+              {centers.map((center) => (
+                <option key={center.id} value={center.id}>
+                  {center.acronym ? `${center.acronym} — ${center.name}` : center.name}
+                </option>
+              ))}
+            </select>
 
-              <select
-                id="summary-center"
-                value={selectedCenterId}
-                onChange={(event) => setSelectedCenterId(event.target.value)}
-                disabled={campusOnly}
-                className="w-full cursor-pointer appearance-none rounded-lg border border-primary-purple bg-white py-3 pl-11 pr-10 font-semibold text-primary-slate shadow-sm transition-all hover:border-primary-pink focus:outline-none focus:ring-2 focus:ring-primary-purple"
-              >
-                {!campusOnly && <option value="">Todos los centros universitarios</option>}
-
-                {centers.map((center) => (
-                  <option key={center.id} value={center.id}>
-                    {center.acronym
-                      ? `${center.acronym} — ${center.name}`
-                      : center.name}
-                  </option>
-                ))}
-              </select>
-
-              <i className="fas fa-chevron-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-purple"></i>
-            </div>
+            <i className="fas fa-chevron-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-600"></i>
+          </div>
 
             <p className="text-sm text-gray-500">
               {selectedCenter
@@ -479,35 +512,51 @@ const payload = {
             />
           </div>
 
-          {campusOnly && (
+                {(() => {
+          const activityList = [...summaryScholarships]
+            .filter((s) => s.created_at)
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+          const topActivity = activityList.slice(0, 5);
+
+          return (
             <section className="bg-white rounded-lg shadow-sm p-6">
-              <h3 className="text-xl font-bold text-primary-purple mb-4">
-                Actividad reciente de tu centro
-              </h3>
-              <div className="space-y-3">
-                {activityHistory.length === 0 && (
-                  <p className="text-gray-500">Aún no hay movimientos registrados.</p>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold text-primary-purple">
+                  Actividad reciente{campusOnly ? " de tu centro" : ""}
+                </h3>
+                {activityList.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setModalType("activityHistory")}
+                    className="text-sm font-semibold text-primary-purple hover:underline"
+                  >
+                    Ver todo
+                  </button>
                 )}
-                {activityHistory.map((activity) => {
-                  const action = {
-                    created: { title: "Beca creada", icon: "fa-plus-circle", color: "green-500" },
-                    updated: { title: "Beca modificada", icon: "fa-pen", color: "blue-500" },
-                    deleted: { title: "Beca eliminada", icon: "fa-trash", color: "red-500" },
-                  }[activity.action];
-                  return (
-                    <ActivityCard
-                      key={activity.id}
-                      icon={action?.icon ?? "fa-circle-info"}
-                      iconColor={action?.color ?? "blue-500"}
-                      borderColor={action?.color ?? "blue-500"}
-                      title={action?.title ?? "Movimiento de beca"}
-                      description={`${activity.scholarship_title} · ${new Date(activity.created_at).toLocaleString("es-MX")}`}
-                    />
-                  );
-                })}
+              </div>
+
+              <div className="space-y-3">
+                {topActivity.length === 0 && (
+                  <p className="text-gray-500">Aún no hay becas registradas.</p>
+                )}
+                {topActivity.map((scholarship) => (
+                  <ActivityCard
+                    key={scholarship.id}
+                    icon="fa-plus-circle"
+                    iconColor="green-500"
+                    borderColor="green-500"
+                    title={`Nueva beca: ${scholarship.title}`}
+                    description={`${
+                      scholarship.university_centers?.acronym ??
+                      scholarship.university_centers?.name ??
+                      "Sin centro"
+                    } · ${formatRelativeTime(scholarship.created_at)}`}
+                  />
+                ))}
               </div>
             </section>
-          )}
+          );
+        })()}
 
           {/*
           
@@ -573,7 +622,7 @@ const payload = {
                 onClick={() => openModal("create")}
                 className="px-4 py-2 bg-primary-mint rounded-lg font-semibold hover:bg-primary-cyan transition-all"
               >
-                <i className="fas fa-plus mr-2"></i>Nueva Beca
+                Nueva Beca
               </button>
             )}
           </div>
@@ -617,7 +666,7 @@ const payload = {
                         "—"}
                     </td>
                     <td className="px-6 py-4">
-                      {s.scholarship_types?.name ?? "—"}
+                      {s.support_type || "—"}
                     </td>
                     <td className="px-6 py-4">
                       {s.monto != null
@@ -625,7 +674,7 @@ const payload = {
                         : "—"}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-3 py-1 bg-primary-mint text-white rounded-full text-xs font-semibold">
+                      <span className={`px-3 py-1 ${getStatusColor(s.status)} text-white rounded-full text-xs font-semibold`}>
                         {STATUS_LABELS[s.status] ?? s.status}
                       </span>
                     </td>
@@ -692,10 +741,9 @@ const payload = {
               </div>
               <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-primary-cyan">
                 <div className="text-xs text-gray-700 mb-1">Estado</div>
-                <span className="px-3 py-1 bg-primary-mint text-white rounded-full text-xs font-semibold">
-                  {STATUS_LABELS[selectedScholarship.status] ??
-                    selectedScholarship.status}
-                </span>
+                  <span className={`px-3 py-1 ${getStatusColor(selectedScholarship.status)} text-white rounded-full text-xs font-semibold`}>
+                    {STATUS_LABELS[selectedScholarship.status] ?? selectedScholarship.status}
+                  </span>
               </div>
             </div>
 
@@ -804,6 +852,44 @@ const payload = {
             </div>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        isOpen={modalType === "activityHistory"}
+        onClose={closeModal}
+        title="Historial de becas del semestre"
+      >
+        <div className="space-y-3">
+          {(() => {
+            const semesterStart = getSemesterStart();
+            const fullHistory = [...summaryScholarships]
+              .filter((s) => s.created_at && new Date(s.created_at) >= semesterStart)
+              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            if (fullHistory.length === 0) {
+              return (
+                <p className="text-gray-500">
+                  No hay becas registradas en este semestre.
+                </p>
+              );
+            }
+
+            return fullHistory.map((scholarship) => (
+              <ActivityCard
+                key={scholarship.id}
+                icon="fa-plus-circle"
+                iconColor="green-500"
+                borderColor="green-500"
+                title={`Nueva beca: ${scholarship.title}`}
+                description={`${
+                  scholarship.university_centers?.acronym ??
+                  scholarship.university_centers?.name ??
+                  "Sin centro"
+                } · ${new Date(scholarship.created_at).toLocaleString("es-MX")}`}
+              />
+            ));
+          })()}
+        </div>
       </Modal>
 
       <Modal
@@ -1075,7 +1161,7 @@ const payload = {
               onClick={() => openUserModal("createUser")}
               className="px-4 py-2 bg-primary-mint rounded-lg font-semibold hover:bg-primary-cyan transition-all"
             >
-              <i className="fas fa-plus mr-2"></i>Nuevo Usuario
+              Nuevo Usuario
             </button>
           </div>
           <div className="overflow-x-auto">
@@ -1116,7 +1202,7 @@ const payload = {
                         {user.is_active !== false ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+<td className="px-6 py-4">
                       <div className="flex gap-2">
                         <button
                           onClick={() => openUserModal("viewUser", user)}
@@ -1128,14 +1214,14 @@ const payload = {
                           onClick={() => openUserModal("editUser", user)}
                           className="px-3 py-1 bg-primary-purple text-white rounded text-sm font-semibold"
                         >
-                          Editar
+                          Modificar
                         </button>
-                        {["campus_admin", "reviewer"].includes(user.role) && (
+                        {user.role !== "admin" && (
                           <button
-                            onClick={() => handleToggleUserStatus(user)}
-                            className={`px-3 py-1 rounded text-sm font-semibold text-white ${user.is_active !== false ? "bg-red-600" : "bg-green-600"}`}
+                            onClick={() => handleDeleteUser(user)}
+                            className="px-3 py-1 bg-red-600 rounded text-sm font-semibold text-white hover:bg-red-700"
                           >
-                            {user.is_active !== false ? "Desactivar" : "Activar"}
+                            Eliminar
                           </button>
                         )}
                       </div>
@@ -1155,9 +1241,8 @@ const payload = {
       >
         {selectedUser && (
           <div className="space-y-4">
-            <div className="bg-primary-purple text-white p-4 rounded-lg">
-              <h2 className="text-2xl font-bold mb-1">{selectedUser.full_name || "Sin nombre"}</h2>
-              <p className="text-purple-100">{roleLabel(selectedUser.role)}</p>
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <h2 className="text-2xl font-bold mb-1 text-gray-900">{selectedUser.full_name || "Sin nombre"}</h2>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -1197,7 +1282,7 @@ const payload = {
       <Modal
         isOpen={modalType === "createUser" || modalType === "editUser"}
         onClose={closeModal}
-        title={modalType === "createUser" ? "Nuevo Usuario" : "Editar Usuario"}
+        title={modalType === "createUser" ? "Nuevo Usuario" : "Modificar Usuario"}
       >
         <form onSubmit={handleSubmit}>
           <FormField
@@ -1215,24 +1300,39 @@ const payload = {
             onChange={handleChange}
             placeholder="Ej. juan.perez@udg.mx"
             required={modalType === "createUser"}
+            disabled={modalType === "editUser"}
           />
           {modalType === "createUser" && (
             <FormField label="Contraseña temporal" name="password" type="password" value={formData.password || ""} onChange={handleChange} placeholder="Mínimo 8 caracteres" />
           )}
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Rol</label>
-            <select
-              name="role"
-              value={formData.role || ""}
+
+          <FormField
+            label="Rol"
+            name="role"
+            type="select"
+            value={formData.role || ""}
+            onChange={handleChange}
+            options={[
+              { value: "reviewer", label: "Revisor" },
+              { value: "campus_admin", label: "Subadministrador" },
+              { value: "admin", label: "Administrador" },
+          ]}
+        />
+
+            {modalType === "editUser" && (
+             <FormField
+              label="Estado de la Cuenta"
+              name="is_active"
+              type="select"
+              value={String(formData.is_active)}
               onChange={handleChange}
-              required
-              className="w-full px-3 py-2 border rounded-lg"
-            >
-              <option value="reviewer">Revisor</option>
-              <option value="campus_admin">Subadministrador</option>
-              <option value="admin">Administrador</option>
-            </select>
-          </div>
+              options={[
+                { value: "true", label: "Activo" },
+                { value: "false", label: "Desactivado" },
+              ]}
+            />
+          )}
+
           {formData.role !== "admin" && (
             <FormField
               label="Centro Universitario"
@@ -1243,12 +1343,13 @@ const payload = {
               options={centers.map((center) => ({ value: center.id, label: center.acronym ? `${center.acronym} — ${center.name}` : center.name }))}
             />
           )}
+
           <div className="flex gap-3 mt-6">
             <button
               type="submit"
               className="flex-1 px-4 py-2 bg-primary-purple text-white rounded-lg font-semibold hover:bg-primary-pink"
             >
-              {saving ? "Guardando..." : modalType === "createUser" ? "Crear" : "Guardar"}
+              {saving ? "Guardando..." : modalType === "createUser" ? "Crear" : "Guardar Cambios"}
             </button>
             <button
               type="button"

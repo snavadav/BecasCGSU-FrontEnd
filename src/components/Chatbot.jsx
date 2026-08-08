@@ -155,7 +155,7 @@ export const ChatBot = () => {
               <p className="text-xs text-gray-800 mb-2 font-semibold">
                 Elige una opción:
               </p>
-              <div className="grid grid-cols-1 gap-2 max-h-40 overflow-y-auto">
+              <div className="grid grid-cols-1 gap-2">
                 {currentOptions.map((option) => (
                   <button
                     key={option.next_node_id}

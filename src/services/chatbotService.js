@@ -24,8 +24,10 @@ export const ChatBotService = {
    * Inicia la conversación y devuelve el nodo raíz
    * (mensaje de bienvenida + 4 opciones principales).
    */
-  async startConversation() {
-    const response = await fetch(`${API_URL}/chatbot/start`);
+  async startConversation(pagePath) {
+    const params = new URLSearchParams();
+    if (pagePath) params.set("page_path", pagePath);
+    const response = await fetch(`${API_URL}/chatbot/start?${params.toString()}`);
     return handleResponse(response);
   },
 
@@ -33,11 +35,20 @@ export const ChatBotService = {
    * Envía la opción elegida por el usuario (next_node_id del botón
    * presionado) y devuelve el siguiente nodo.
    */
-  async selectOption(nodeId) {
+  async selectOption(nodeId, pagePath) {
     const response = await fetch(`${API_URL}/chatbot/select`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ node_id: nodeId }),
+      body: JSON.stringify({ node_id: nodeId, page_path: pagePath }),
+    });
+    return handleResponse(response);
+  },
+
+  async sendMessage(message, pagePath) {
+    const response = await fetch(`${API_URL}/chatbot/message`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, page_path: pagePath }),
     });
     return handleResponse(response);
   },

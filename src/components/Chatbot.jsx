@@ -1,16 +1,18 @@
 import { useState, useRef, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import chatIcon from "../assets/chat_pj.png";
 import { useChatBot } from "../hooks/useChatBot";
 
 export const ChatBot = () => {
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [inputMessage, setInputMessage] = useState("");
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
   const { messages, currentOptions, isTyping, selectOption, sendFreeText } =
-    useChatBot({ autoStart: true });
+    useChatBot({ autoStart: true, pagePath: location.pathname });
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -73,12 +75,12 @@ export const ChatBot = () => {
           isOpen
             ? "bottom-24 md:bottom-28 right-4 md:right-6 opacity-100 scale-100"
             : "bottom-0 right-0 opacity-0 scale-95 pointer-events-none"
-        } w-[calc(100vw-2rem)] md:w-96 max-w-md`}
+        } w-[calc(100vw-2rem)] sm:w-[30rem] lg:w-[36rem] max-w-[calc(100vw-2rem)]`}
       >
-        <div className="bg-white rounded-lg shadow-2xl flex flex-col h-[calc(100vh-8rem)] md:h-[600px] max-h-[calc(100vh-8rem)]">
+        <div className="bg-white rounded-2xl shadow-2xl ring-1 ring-black/5 flex flex-col h-[calc(100vh-8rem)] md:h-[720px] max-h-[calc(100vh-8rem)] overflow-hidden">
           {/* Header */}
-          <div className="bg-blue-900 text-white p-4 rounded-t-lg flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-900 rounded-full flex items-center justify-center">
+          <div className="bg-blue-900 text-white px-5 py-4 flex items-center gap-3">
+            <div className="w-11 h-11 bg-white/10 rounded-full flex items-center justify-center">
               <img
                 src={chatIcon}
                 alt="Chat icon"
@@ -86,7 +88,7 @@ export const ChatBot = () => {
               />
             </div>
             <div className="flex-1">
-              <h3 className="font-bold text-base md:text-lg text-primary-mint">
+              <h3 className="font-bold text-lg text-primary-mint">
                 Asistente Virtual
               </h3>
               <div className="flex items-center gap-2 text-xs md:text-sm opacity-90">
@@ -97,14 +99,14 @@ export const ChatBot = () => {
           </div>
 
           {/* Messages area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+          <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50">
             {messages.map((message) => (
               <div
                 key={message.id}
                 className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] md:max-w-[75%] rounded-lg p-3 ${
+                  className={`max-w-[88%] md:max-w-[82%] rounded-2xl px-4 py-3.5 ${
                     message.sender === "user"
                       ? "bg-primary-purple text-white rounded-br-none"
                       : message.isError
@@ -112,7 +114,7 @@ export const ChatBot = () => {
                         : "bg-white text-gray-800 rounded-bl-none shadow-sm"
                   }`}
                 >
-                  <p className="text-sm md:text-base whitespace-pre-line break-words">
+                  <p className="text-[15px] leading-6 md:text-base whitespace-pre-line break-words">
                     {message.text}
                   </p>
                   <span
@@ -151,16 +153,16 @@ export const ChatBot = () => {
 
           {/* Opciones del nodo actual (botones dinámicos del árbol de decisión) */}
           {!isTyping && currentOptions.length > 0 && (
-            <div className="px-4 py-2 border-t border-gray-200 bg-white">
-              <p className="text-xs text-gray-800 mb-2 font-semibold">
+            <div className="px-5 py-3 border-t border-gray-200 bg-white">
+              <p className="text-sm text-gray-700 mb-2 font-semibold">
                 Elige una opción:
               </p>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2.5">
                 {currentOptions.map((option) => (
                   <button
                     key={option.next_node_id}
                     onClick={() => handleOptionClick(option)}
-                    className="text-xs md:text-sm p-2 bg-purple-50 hover:bg-purple-100 text-primary-purple rounded-lg transition-all text-left border border-primary-purple"
+                    className="text-sm leading-5 px-3.5 py-3 bg-purple-50 hover:bg-purple-100 hover:-translate-y-0.5 text-primary-purple rounded-xl transition-all text-left border border-primary-purple shadow-sm"
                   >
                     {option.label}
                   </button>
@@ -169,8 +171,8 @@ export const ChatBot = () => {
             </div>
           )}
 
-          {/* Input area (texto libre: por ahora limitado, listo para la IA a futuro) */}
-          <div className="p-4 border-t border-gray-200 bg-white rounded-b-lg">
+          {/* Entrada de texto libre para dudas frecuentes */}
+          <div className="p-5 border-t border-gray-200 bg-white">
             <div className="flex gap-2">
               <input
                 ref={inputRef}
@@ -178,13 +180,13 @@ export const ChatBot = () => {
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
-                placeholder="Escribe tu mensaje..."
-                className="flex-1 px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-purple text-sm md:text-base"
+                placeholder="Pregunta por fechas, requisitos o apoyos..."
+                className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-primary-purple focus:ring-2 focus:ring-primary-purple/20 text-[15px] md:text-base"
               />
               <button
                 onClick={handleSendMessage}
                 disabled={!inputMessage.trim()}
-                className="px-3 md:px-4 py-2 md:py-3 bg-primary-purple text-white rounded-lg hover:bg-primary-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-3 bg-primary-purple text-white rounded-xl hover:bg-primary-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <FontAwesomeIcon icon="fa-solid fa-paper-plane" />
               </button>

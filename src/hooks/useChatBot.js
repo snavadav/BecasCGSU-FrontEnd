@@ -8,7 +8,7 @@ import { ChatBotService } from "../services/chatbotService";
  * opciones (botones) disponibles a continuación.
  */
 export const useChatBot = (options = {}) => {
-  const { autoStart = true } = options;
+  const { autoStart = true, pagePath } = options;
 
   const [messages, setMessages] = useState([]);
   // Opciones (botones) del nodo actual, mostradas debajo de los mensajes
@@ -31,7 +31,7 @@ export const useChatBot = (options = {}) => {
     setError(null);
     setIsTyping(true);
     try {
-      const node = await ChatBotService.startConversation();
+      const node = await ChatBotService.startConversation(pagePath);
       addMessage({ text: node.message, sender: "bot" });
       setCurrentOptions(node.options || []);
       setIsConnected(true);
@@ -46,14 +46,13 @@ export const useChatBot = (options = {}) => {
     } finally {
       setIsTyping(false);
     }
-  }, [addMessage]);
+  }, [addMessage, pagePath]);
 
   useEffect(() => {
     if (autoStart) {
       startConversation();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [autoStart, startConversation]);
 
   /**
    * El usuario presionó un botón (opción). Mandamos su `next_node_id`
@@ -68,7 +67,7 @@ export const useChatBot = (options = {}) => {
     setIsTyping(true);
 
     try {
-      const node = await ChatBotService.selectOption(option.next_node_id);
+      const node = await ChatBotService.selectOption(option.next_node_id, pagePath);
       addMessage({ text: node.message, sender: "bot" });
       setCurrentOptions(node.options || []);
     } catch (err) {
@@ -83,25 +82,26 @@ export const useChatBot = (options = {}) => {
     }
   };
 
-  /**
-   * Punto de extensión para texto libre. Por ahora no hay IA conectada,
-   * así que solo mostramos un mensaje explicativo. Cuando conecten la
-   * IA, aquí es donde se llamará al endpoint correspondiente.
-   */
   const sendFreeText = async (text) => {
     if (!text.trim()) return;
 
     addMessage({ text: text.trim(), sender: "user" });
     setIsTyping(true);
 
-    // Simulamos un pequeño delay para que se sienta natural
-    await new Promise((resolve) => setTimeout(resolve, 400));
-
-    addMessage({
-      text: "Por ahora solo puedo ayudarte con las opciones de los botones 🙂. ¡Muy pronto podré entender mensajes escritos libremente!",
-      sender: "bot",
-    });
-    setIsTyping(false);
+    try {
+      const node = await ChatBotService.sendMessage(text.trim(), pagePath);
+      addMessage({ text: node.message, sender: "bot" });
+      setCurrentOptions(node.options || []);
+    } catch (err) {
+      setError(err.message);
+      addMessage({
+        text: "No pude procesar tu mensaje en este momento. Intenta usar una de las opciones.",
+        sender: "bot",
+        isError: true,
+      });
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const resetConversation = async () => {

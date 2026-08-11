@@ -403,6 +403,9 @@ const payload = {
   return (
     <>
       <section className="bg-primary-purple text-white rounded-lg px-8 py-16 md:px-16 mb-8 text-center">
+        <p className="mb-3 text-lg font-semibold text-white">
+          Hola, {user?.full_name?.trim() || "Administrador"}
+        </p>
         <h1 className="text-4xl font-bold mb-2 text-white">
           Panel de Administración
         </h1>

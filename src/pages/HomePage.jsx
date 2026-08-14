@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import { StatCard } from "../components/StatCard";
 import { ScholarshipCard } from "../components/ScholarshipCard";
 import { RankingSection } from "../components/RankingSection";
 import Carrusel from "../components/Carrusel";
@@ -10,7 +9,6 @@ import Carrusel from "../components/Carrusel";
 import { ROUTES } from "../constants";
 import Scholarships from "../mocks/scholarships.json";
 import girlHomepage from "../assets/home_page_girl.png";
-import { useTotalVisits } from "../hooks/useTotalVisits";
 import { AnalyticsService } from "../services/analyticsServices";
 import api from "../api/axios";
 
@@ -18,7 +16,6 @@ import api from "../api/axios";
  * Página principal del portal.
  */
 export function HomePage() {
-  const totalVisits = useTotalVisits();
   const { handleApply } = useOutletContext();
 
   const [mostViewed, setMostViewed] = useState([]);
@@ -118,44 +115,6 @@ export function HomePage() {
           </p>
         </div>
       </article>
-
-      <section className="my-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:my-16 lg:grid-cols-3 xl:grid-cols-5">
-        <StatCard
-          icon="fas fa-award"
-          color="brand-slate"
-          number="127"
-          label="Becas Activas"
-        />
-
-        <StatCard
-          icon="fas fa-users"
-          color="brand-cyan2"
-          number="3,542"
-          label="Estudiantes Beneficiados"
-        />
-
-        <StatCard
-          icon="fas fa-dollar-sign"
-          color="accent-magenta"
-          number="45"
-          isMoney
-          label="Monto Total Otorgado"
-        />
-
-        <StatCard
-          icon="fas fa-handshake"
-          color="brand-slate2"
-          number="23"
-          label="Instituciones Aliadas"
-        />
-
-        <StatCard
-          icon="fas fa-users"
-          color="white"
-          number={totalVisits ?? "..."}
-          label="Consultas Totales"
-        />
-      </section>
 
       <RankingSection
         mostViewed={mostViewed}

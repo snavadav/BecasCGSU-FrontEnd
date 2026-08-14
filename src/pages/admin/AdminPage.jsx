@@ -6,6 +6,7 @@ import { ProgressBar } from "../../components/ProgressBar";
 import { ActivityCard } from "../../components/ActivityCard";
 import api from "../../api/axios";
 import { useAuth } from "../../context/useAuth";
+import { useTotalVisits } from "../../hooks/useTotalVisits";
 
 // Etiquetas en español para los estados que maneja el backend
 const STATUS_LABELS = {
@@ -62,6 +63,7 @@ const PREDEFINED_FREQUENCIES = [
 // Componente AdminPage
 export default function AdminPage({ campusOnly = false }) {
   const { user } = useAuth();
+  const totalVisits = useTotalVisits();
   const readOnly = campusOnly && user?.role === "reviewer";
   const [activeSection, setActiveSection] = useState("overview");
   const [scholarships, setScholarships] = useState([]);
@@ -485,35 +487,58 @@ const payload = {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <StatCard
-              icon="fas fa-award"
-              number={String(activeScholarshipsCount)}
-              label="Total de Becas Activas"
-            />
-            <StatCard
-              icon="fas fa-file-alt"
-              number="—"
-              label="Solicitudes Dictaminadas"
-            />
-            <button
-              type="button"
-              onClick={() => setModalType("awardedByCenter")}
-              className="text-left rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-purple focus:ring-offset-2 transition-transform hover:-translate-y-0.5"
-              aria-label="Ver becas otorgadas por centro universitario"
-            >
+          <section className="mb-8">
+            {!campusOnly && (
+              <div className="mb-4">
+                <h2 className="text-2xl font-bold text-primary-purple">
+                  Indicadores del portal
+                </h2>
+                <p className="text-sm text-gray-500">
+                  Resumen de estadísticas disponibles para administración.
+                </p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+              {!campusOnly && (
+                <>
+                  <StatCard icon="fas fa-award" color="brand-slate" number="127" label="Becas Activas" />
+                  <StatCard icon="fas fa-users" color="brand-cyan2" number="3,542" label="Estudiantes Beneficiados" />
+                  <StatCard icon="fas fa-dollar-sign" color="accent-magenta" number="45" isMoney label="Monto Total Otorgado" />
+                  <StatCard icon="fas fa-handshake" color="brand-slate2" number="23" label="Instituciones Aliadas" />
+                  <StatCard icon="fas fa-users" color="brand-slate" number={totalVisits ?? "..."} label="Consultas Totales" />
+                </>
+              )}
+
+              <StatCard
+                icon="fas fa-award"
+                number={String(activeScholarshipsCount)}
+                label="Total de Becas Activas"
+              />
+              <StatCard
+                icon="fas fa-file-alt"
+                number="—"
+                label="Solicitudes Dictaminadas"
+              />
+              <button
+                type="button"
+                onClick={() => setModalType("awardedByCenter")}
+                className="text-left rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-purple focus:ring-offset-2 transition-transform hover:-translate-y-0.5"
+                aria-label="Ver becas otorgadas por centro universitario"
+              >
               <StatCard
                 icon="fas fa-check-circle"
                 number="—"
                 label="Becas Otorgadas"
               />
-            </button>
-            <StatCard
-              icon="fas fa-dollar-sign"
-              number="—"
-              label="Presupuesto Ejercido"
-            />
-          </div>
+              </button>
+              <StatCard
+                icon="fas fa-dollar-sign"
+                number="—"
+                label="Presupuesto Ejercido"
+              />
+            </div>
+          </section>
 
                 {(() => {
           const activityList = [...summaryScholarships]

@@ -47,10 +47,22 @@ export const ChatBot = () => {
 
   return (
     <>
+      {!isOpen && (
+        <div
+          className="fixed bottom-24 right-28 z-40 max-w-[calc(100vw-9rem)] rounded-[1.5rem] border border-blue-100 bg-white/95 px-4 py-3 text-sm leading-5 text-gray-700 shadow-[0_10px_25px_rgba(30,58,138,0.16)] backdrop-blur-sm"
+          aria-hidden="true"
+        >
+          <span className="font-semibold text-blue-900">¡Hola! Soy Pub.</span>{" "}
+          Estoy aquí si necesitas ayuda.
+          <span className="absolute -bottom-3 right-5 h-5 w-5 rounded-full border border-blue-100 bg-white"></span>
+          <span className="absolute -bottom-6 right-1 h-3 w-3 rounded-full border border-blue-100 bg-white"></span>
+        </div>
+      )}
+
       {/* Botón flotante del chatbot */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-50 w-20 h-20 md:w-24 md:h-24 bg-blue-900 text-white rounded-full shadow-lg hover:bg-blue-800 transition-all duration-300 flex items-center justify-center ${
+        className={`fixed bottom-6 right-6 z-40 w-20 h-20 md:w-24 md:h-24 bg-blue-900 text-white rounded-full shadow-lg hover:bg-blue-800 transition-all duration-300 flex items-center justify-center ${
           isOpen ? "rotate-180" : ""
         }`}
         aria-label={isOpen ? "Cerrar chat" : "Abrir chat"}
@@ -71,13 +83,13 @@ export const ChatBot = () => {
 
       {/* Ventana del chat */}
       <div
-        className={`fixed z-40 transition-all duration-300 ease-in-out ${
+        className={`fixed top-36 bottom-24 md:bottom-28 z-30 transition-all duration-300 ease-in-out ${
           isOpen
-            ? "bottom-24 md:bottom-28 right-4 md:right-6 opacity-100 scale-100"
-            : "bottom-0 right-0 opacity-0 scale-95 pointer-events-none"
+            ? "right-4 md:right-6 opacity-100 scale-100"
+            : "right-4 md:right-6 opacity-0 scale-95 pointer-events-none"
         } w-[calc(100vw-2rem)] sm:w-[30rem] lg:w-[36rem] max-w-[calc(100vw-2rem)]`}
       >
-        <div className="bg-white rounded-2xl shadow-2xl ring-1 ring-black/5 flex flex-col h-[calc(100vh-8rem)] md:h-[720px] max-h-[calc(100vh-8rem)] overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-2xl ring-1 ring-black/5 flex h-full min-h-0 flex-col overflow-hidden">
           {/* Header */}
           <div className="bg-blue-900 text-white px-5 py-4 flex items-center gap-3">
             <div className="w-11 h-11 bg-white/10 rounded-full flex items-center justify-center">

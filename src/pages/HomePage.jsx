@@ -1,16 +1,68 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import { ScholarshipCard } from "../components/ScholarshipCard";
+import { ActivityCard } from "../components/ActivityCard";
+import { Modal } from "../components/Modal";
 import { RankingSection } from "../components/RankingSection";
 import Carrusel from "../components/Carrusel";
 
-import { ROUTES } from "../constants";
-import Scholarships from "../mocks/scholarships.json";
 import girlHomepage from "../assets/home_page_girl.png";
 import { AnalyticsService } from "../services/analyticsServices";
 import api from "../api/axios";
+
+const formatRelativeTime = (dateString) => {
+  const date = new Date(dateString);
+  const diffMs = new Date() - date;
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMin < 1) return "Justo ahora";
+  if (diffMin < 60) return `Hace ${diffMin} min`;
+  if (diffHours < 24) return `Hace ${diffHours} h`;
+  if (diffDays === 1) return "Ayer";
+  if (diffDays < 7) return `Hace ${diffDays} días`;
+
+  return date.toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const ACTIVITY_STYLES = {
+  created: {
+    icon: "fa-plus-circle",
+    iconColor: "green-500",
+    borderColor: "green-500",
+    label: "Nueva beca",
+  },
+  updated: {
+    icon: "fa-pen",
+    iconColor: "blue-500",
+    borderColor: "blue-500",
+    label: "Beca actualizada",
+  },
+};
+
+const FIELD_LABELS = {
+  title: "Nombre de la beca",
+  description: "Descripción",
+  university_center_id: "Centro universitario",
+  scholarship_type_id: "Tipo de beca",
+  requirements: "Requisitos",
+  monto: "Monto",
+  duracion: "Duración",
+  target_audience: "Público objetivo",
+  frequency: "Frecuencia",
+  support_type: "Tipo de apoyo",
+  contact: "Contacto",
+  url: "Enlace",
+  application_start_date: "Fecha de inicio de convocatoria",
+  application_end_date: "Fecha de cierre de convocatoria",
+  status: "Estado",
+};
 
 /**
  * Página principal del portal.
@@ -25,10 +77,12 @@ export function HomePage() {
   const [centers, setCenters] = useState([]);
   const [mostViewedCenterId, setMostViewedCenterId] = useState("");
   const [leastViewedCenterId, setLeastViewedCenterId] = useState("");
-
-  const featuredScholarships = Scholarships.filter(
-    (scholarship) => scholarship.featured,
-  );
+  const [recentActivity, setRecentActivity] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(true);
+  const [allActivity, setAllActivity] = useState([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
 
   const loadRanking = useCallback(async () => {
     try {
@@ -65,6 +119,71 @@ export function HomePage() {
     api.get("/university-centers")
       .then((response) => setCenters(response.data))
       .catch((error) => console.error("No se pudieron cargar los centros", error));
+  }, []);
+
+  const openActivityHistory = async () => {
+    setHistoryOpen(true);
+    setHistoryLoading(true);
+    setHistoryError("");
+
+    try {
+      const { data } = await api.get("/scholarship-activity", {
+        params: { all_activity: true },
+      });
+      setAllActivity(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("No se pudo cargar el historial completo", error);
+      setAllActivity([]);
+      setHistoryError("No fue posible cargar toda la actividad.");
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  const renderActivity = (activity, compact = false) => {
+    const style = ACTIVITY_STYLES[activity.action] ?? ACTIVITY_STYLES.updated;
+    const center =
+      activity.university_center?.acronym ??
+      activity.university_center?.name;
+    const changedFields = (activity.changed_fields ?? []).map(
+      (field) => FIELD_LABELS[field] ?? field,
+    );
+    const details = activity.action === "updated"
+      ? `Se actualizó: ${changedFields.join(", ")}`
+      : "Nueva convocatoria disponible";
+
+    return (
+      <ActivityCard
+        key={activity.id}
+        icon={style.icon}
+        iconColor={style.iconColor}
+        borderColor={style.borderColor}
+        title={`${style.label}: ${activity.scholarship_title}`}
+        description={`${details}${center ? ` · ${center}` : ""} · ${formatRelativeTime(
+          activity.created_at,
+        )}`}
+        compact={compact}
+      />
+    );
+  };
+
+  useEffect(() => {
+    const loadRecentActivity = async () => {
+      try {
+        setActivityLoading(true);
+        const { data } = await api.get("/scholarship-activity", {
+          params: { limit: 6 },
+        });
+        setRecentActivity((Array.isArray(data) ? data : []).slice(0, 6));
+      } catch (error) {
+        console.error("No se pudo cargar la actividad reciente", error);
+        setRecentActivity([]);
+      } finally {
+        setActivityLoading(false);
+      }
+    };
+
+    loadRecentActivity();
   }, []);
 
   const handleRankingConsult = async (scholarship) => {
@@ -129,30 +248,54 @@ export function HomePage() {
         onLeastViewedCenterChange={setLeastViewedCenterId}
       />
 
-      <section>
-        <div className="mb-6 flex items-center justify-between">
+      <section className="rounded-lg bg-white p-4 shadow-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-3xl font-bold">
-            Becas Destacadas
+            Actividad reciente
           </h2>
 
-          <Link
-            to={ROUTES.SCHOLARSHIPS}
-            className="font-semibold text-primary-purple transition-colors hover:text-primary-pink hover:underline"
-          >
-            Ver Todas →
-          </Link>
+          {recentActivity.length > 0 && (
+            <button
+              type="button"
+              onClick={openActivityHistory}
+              className="font-semibold text-primary-purple transition-colors hover:text-primary-pink hover:underline"
+            >
+              Ver toda la actividad
+            </button>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredScholarships.map((scholarship) => (
-            <ScholarshipCard
-              key={scholarship.id}
-              scholarship={scholarship}
-              onApply={handleApply}
-            />
-          ))}
+        <div className="space-y-1.5">
+          {activityLoading && (
+            <p className="text-gray-500">Cargando actividad reciente...</p>
+          )}
+
+          {!activityLoading && recentActivity.length === 0 && (
+            <p className="text-gray-500">Aún no hay actividad registrada.</p>
+          )}
+
+          {recentActivity.map((activity) => renderActivity(activity, true))}
         </div>
       </section>
+
+      <Modal
+        isOpen={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        title="Historial completo de actividad"
+      >
+        <div className="space-y-3">
+          {historyLoading && (
+            <p className="text-gray-500">Cargando historial completo...</p>
+          )}
+          {!historyLoading && historyError && (
+            <p className="text-red-600">{historyError}</p>
+          )}
+          {!historyLoading && !historyError && allActivity.length === 0 && (
+            <p className="text-gray-500">Aún no hay actividad registrada.</p>
+          )}
+          {!historyLoading && allActivity.map((activity) => renderActivity(activity))}
+        </div>
+      </Modal>
     </>
   );
 }

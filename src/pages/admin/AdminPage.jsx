@@ -3,10 +3,10 @@ import { StatCard } from "../../components/StatCard";
 import { Modal } from "../../components/Modal";
 import { FormField } from "../../components/FormField";
 import { ProgressBar } from "../../components/ProgressBar";
-import { ActivityCard } from "../../components/ActivityCard";
 import api from "../../api/axios";
 import { useAuth } from "../../context/useAuth";
-import { useTotalVisits } from "../../hooks/useTotalVisits";
+import { useTotalScholarshipQueries } from "../../hooks/useTotalScholarshipQueries";
+import { getChangedScholarshipPayload } from "../../utils/scholarshipForm";
 
 // Etiquetas en español para los estados que maneja el backend
 const STATUS_LABELS = {
@@ -14,27 +14,6 @@ const STATUS_LABELS = {
   draft: "Borrador",
   closed: "Cerrada",
   archived: "Archivada",
-};
-
-const getSemesterStart = (date = new Date()) => {
-  const year = date.getFullYear();
-  const isFirstHalf = date.getMonth() < 6; // Ene(0)-Jun(5)
-  return isFirstHalf ? new Date(year, 0, 1) : new Date(year, 6, 1);
-};
-
-const formatRelativeTime = (dateString) => {
-  const date = new Date(dateString);
-  const diffMs = new Date() - date;
-  const diffMin = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
-
-  if (diffMin < 1) return "Justo ahora";
-  if (diffMin < 60) return `Hace ${diffMin} min`;
-  if (diffHours < 24) return `Hace ${diffHours} h`;
-  if (diffDays === 1) return "Ayer";
-  if (diffDays < 7) return `Hace ${diffDays} días`;
-  return date.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
 };
 
 const SUPPORT_TYPE_OPTIONS = [
@@ -63,7 +42,7 @@ const PREDEFINED_FREQUENCIES = [
 // Componente AdminPage
 export default function AdminPage({ campusOnly = false }) {
   const { user } = useAuth();
-  const totalVisits = useTotalVisits();
+  const totalScholarshipQueries = useTotalScholarshipQueries();
   const readOnly = campusOnly && user?.role === "reviewer";
   const [activeSection, setActiveSection] = useState("overview");
   const [scholarships, setScholarships] = useState([]);
@@ -96,13 +75,8 @@ export default function AdminPage({ campusOnly = false }) {
 
 const loadScholarships = async () => {
   try {
-    const { data } = await api.get("/scholarships");
-    const filtered = campusOnly
-      ? data.filter(
-          (s) => String(s.university_center_id) === String(user?.campus),
-        )
-      : data;
-    setScholarships(filtered);
+    const { data } = await api.get("/management/scholarships");
+    setScholarships(data);
   } catch (error) {
     console.error(error);
     alert("No se pudieron cargar las becas");
@@ -292,7 +266,21 @@ const payload = {
         if (modalType === "create") {
           await api.post("/scholarships", payload);
         } else {
-          await api.put(`/scholarships/${selectedScholarship.id}`, payload);
+          const updatePayload = getChangedScholarshipPayload({
+            payload,
+            formData,
+            scholarship: selectedScholarship,
+          });
+
+          if (Object.keys(updatePayload).length === 0) {
+            closeModal();
+            return;
+          }
+
+          await api.put(
+            `/scholarships/${selectedScholarship.id}`,
+            updatePayload,
+          );
         }
         await loadScholarships();
         closeModal();
@@ -364,8 +352,8 @@ const payload = {
   const colors = {
     active: "bg-primary-mint",
     closed: "bg-red-500",
-    draft: "bg-gray-500",
-    archived: "bg-gray-500",
+    draft: "bg-yellow-500",
+    archived: "bg-gray-600",
   };
   return colors[status] || "bg-gray-500";
   };
@@ -506,7 +494,7 @@ const payload = {
                   <StatCard icon="fas fa-users" color="brand-cyan2" number="3,542" label="Estudiantes Beneficiados" />
                   <StatCard icon="fas fa-dollar-sign" color="accent-magenta" number="45" isMoney label="Monto Total Otorgado" />
                   <StatCard icon="fas fa-handshake" color="brand-slate2" number="23" label="Instituciones Aliadas" />
-                  <StatCard icon="fas fa-users" color="brand-slate" number={totalVisits ?? "..."} label="Consultas Totales" />
+                  <StatCard icon="fas fa-users" color="brand-slate" number={totalScholarshipQueries ?? "..."} label="Consultas Totales" />
                 </>
               )}
 
@@ -539,52 +527,6 @@ const payload = {
               />
             </div>
           </section>
-
-                {(() => {
-          const activityList = [...summaryScholarships]
-            .filter((s) => s.created_at)
-            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-          const topActivity = activityList.slice(0, 5);
-
-          return (
-            <section className="bg-white rounded-lg shadow-sm p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold text-primary-purple">
-                  Actividad reciente{campusOnly ? " de tu centro" : ""}
-                </h3>
-                {activityList.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setModalType("activityHistory")}
-                    className="text-sm font-semibold text-primary-purple hover:underline"
-                  >
-                    Ver todo
-                  </button>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {topActivity.length === 0 && (
-                  <p className="text-gray-500">Aún no hay becas registradas.</p>
-                )}
-                {topActivity.map((scholarship) => (
-                  <ActivityCard
-                    key={scholarship.id}
-                    icon="fa-plus-circle"
-                    iconColor="green-500"
-                    borderColor="green-500"
-                    title={`Nueva beca: ${scholarship.title}`}
-                    description={`${
-                      scholarship.university_centers?.acronym ??
-                      scholarship.university_centers?.name ??
-                      "Sin centro"
-                    } · ${formatRelativeTime(scholarship.created_at)}`}
-                  />
-                ))}
-              </div>
-            </section>
-          );
-        })()}
 
           {/*
           
@@ -880,44 +822,6 @@ const payload = {
             </div>
           </div>
         )}
-      </Modal>
-
-      <Modal
-        isOpen={modalType === "activityHistory"}
-        onClose={closeModal}
-        title="Historial de becas del semestre"
-      >
-        <div className="space-y-3">
-          {(() => {
-            const semesterStart = getSemesterStart();
-            const fullHistory = [...summaryScholarships]
-              .filter((s) => s.created_at && new Date(s.created_at) >= semesterStart)
-              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-            if (fullHistory.length === 0) {
-              return (
-                <p className="text-gray-500">
-                  No hay becas registradas en este semestre.
-                </p>
-              );
-            }
-
-            return fullHistory.map((scholarship) => (
-              <ActivityCard
-                key={scholarship.id}
-                icon="fa-plus-circle"
-                iconColor="green-500"
-                borderColor="green-500"
-                title={`Nueva beca: ${scholarship.title}`}
-                description={`${
-                  scholarship.university_centers?.acronym ??
-                  scholarship.university_centers?.name ??
-                  "Sin centro"
-                } · ${new Date(scholarship.created_at).toLocaleString("es-MX")}`}
-              />
-            ));
-          })()}
-        </div>
       </Modal>
 
       <Modal

@@ -14,7 +14,7 @@ async function parseResponse(response, defaultMessage) {
     throw new Error(
       data?.detail ||
         data?.message ||
-        defaultMessage,
+        defaultMessage
     );
   }
 
@@ -33,7 +33,7 @@ export const AnalyticsService = {
     } catch (error) {
       console.error(
         "No se pudo registrar la visita:",
-        error,
+        error
       );
     }
   },
@@ -43,12 +43,12 @@ export const AnalyticsService = {
    */
   async getTotalVisits() {
     const response = await fetch(
-      `${API_URL}/analytics/visits`,
+      `${API_URL}/analytics/visits`
     );
 
     const data = await parseResponse(
       response,
-      "No se pudo obtener el total de visitas",
+      "No se pudo obtener el total de visitas"
     );
 
     return data.total_visits ?? 0;
@@ -59,11 +59,11 @@ export const AnalyticsService = {
    */
   async registerScholarshipClick(
     scholarshipId,
-    scholarshipTitle,
+    scholarshipTitle
   ) {
     const response = await fetch(
       `${API_URL}/analytics/scholarships/${encodeURIComponent(
-        scholarshipId,
+        scholarshipId
       )}/click`,
       {
         method: "POST",
@@ -73,33 +73,64 @@ export const AnalyticsService = {
         body: JSON.stringify({
           title: scholarshipTitle,
         }),
-      },
+      }
     );
 
     return parseResponse(
       response,
-      "No se pudo registrar la consulta de la beca",
+      "No se pudo registrar la consulta de la beca"
     );
   },
 
   /**
    * Obtiene el Top de becas más y menos consultadas.
    */
-  async getScholarshipRanking(limit = 5, universityCenterId = "") {
-    const params = new URLSearchParams({ limit: String(limit) });
-    if (universityCenterId) params.set("university_center_id", universityCenterId);
+  async getScholarshipRanking(
+    limit = 5,
+    universityCenterId = ""
+  ) {
+    const params = new URLSearchParams({
+      limit: String(limit),
+    });
+
+    if (universityCenterId) {
+      params.set(
+        "university_center_id",
+        universityCenterId
+      );
+    }
+
     const response = await fetch(
-      `${API_URL}/analytics/scholarships/ranking?${params.toString()}`,
+      `${API_URL}/analytics/scholarships/ranking?${params.toString()}`
     );
 
     const data = await parseResponse(
       response,
-      "No se pudo obtener el ranking",
+      "No se pudo obtener el ranking"
     );
 
     return {
       mostViewed: data.most_viewed || [],
       leastViewed: data.least_viewed || [],
     };
+  },
+
+  /**
+   * Obtiene la actividad reciente pública
+   * para mostrarla en Home Page.
+   */
+  async getRecentActivity(limit = 10) {
+    const response = await fetch(
+      `${API_URL}/analytics/recent-activity?limit=${encodeURIComponent(
+        limit
+      )}`
+    );
+
+    const data = await parseResponse(
+      response,
+      "No se pudo obtener la actividad reciente"
+    );
+
+    return data.items || [];
   },
 };

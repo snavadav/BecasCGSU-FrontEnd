@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import { ScholarshipCard } from "../components/ScholarshipCard";
 import { RankingSection } from "../components/RankingSection";
 import Carrusel from "../components/Carrusel";
+import { RecentActivityCarousel } from "../components/RecentActivityCarousel";
 
-import { ROUTES } from "../constants";
-import Scholarships from "../mocks/scholarships.json";
 import girlHomepage from "../assets/home_page_girl.png";
 import { AnalyticsService } from "../services/analyticsServices";
 import api from "../api/axios";
@@ -25,10 +23,7 @@ export function HomePage() {
   const [centers, setCenters] = useState([]);
   const [mostViewedCenterId, setMostViewedCenterId] = useState("");
   const [leastViewedCenterId, setLeastViewedCenterId] = useState("");
-
-  const featuredScholarships = Scholarships.filter(
-    (scholarship) => scholarship.featured,
-  );
+  const [recentActivity, setRecentActivity] = useState([]);
 
   const loadRanking = useCallback(async () => {
     try {
@@ -65,6 +60,10 @@ export function HomePage() {
     api.get("/university-centers")
       .then((response) => setCenters(response.data))
       .catch((error) => console.error("No se pudieron cargar los centros", error));
+
+    AnalyticsService.getRecentActivity(10)
+      .then(setRecentActivity)
+      .catch((error) => console.error("No se pudo cargar la actividad reciente", error));
   }, []);
 
   const handleRankingConsult = async (scholarship) => {
@@ -129,30 +128,7 @@ export function HomePage() {
         onLeastViewedCenterChange={setLeastViewedCenterId}
       />
 
-      <section>
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="font-display text-3xl font-bold">
-            Becas Destacadas
-          </h2>
-
-          <Link
-            to={ROUTES.SCHOLARSHIPS}
-            className="font-semibold text-primary-purple transition-colors hover:text-primary-pink hover:underline"
-          >
-            Ver Todas →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredScholarships.map((scholarship) => (
-            <ScholarshipCard
-              key={scholarship.id}
-              scholarship={scholarship}
-              onApply={handleApply}
-            />
-          ))}
-        </div>
-      </section>
+      <RecentActivityCarousel items={recentActivity} />
     </>
   );
 }

@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import { StatCard } from "../../components/StatCard";
 import { Modal } from "../../components/Modal";
 import { FormField } from "../../components/FormField";
-import { ProgressBar } from "../../components/ProgressBar";
-import { ActivityCard } from "../../components/ActivityCard";
 import api from "../../api/axios";
 import { useAuth } from "../../context/useAuth";
 import { useTotalVisits } from "../../hooks/useTotalVisits";
@@ -16,26 +14,9 @@ const STATUS_LABELS = {
   archived: "Archivada",
 };
 
-const getSemesterStart = (date = new Date()) => {
-  const year = date.getFullYear();
-  const isFirstHalf = date.getMonth() < 6; // Ene(0)-Jun(5)
-  return isFirstHalf ? new Date(year, 0, 1) : new Date(year, 6, 1);
-};
 
-const formatRelativeTime = (dateString) => {
-  const date = new Date(dateString);
-  const diffMs = new Date() - date;
-  const diffMin = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMin < 1) return "Justo ahora";
-  if (diffMin < 60) return `Hace ${diffMin} min`;
-  if (diffHours < 24) return `Hace ${diffHours} h`;
-  if (diffDays === 1) return "Ayer";
-  if (diffDays < 7) return `Hace ${diffDays} días`;
-  return date.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
-};
+
 
 const SUPPORT_TYPE_OPTIONS = [
   { value: "Monetaria", label: "Monetaria" },
@@ -75,6 +56,7 @@ export default function AdminPage({ campusOnly = false }) {
   const [formData, setFormData] = useState({});
   const [saving, setSaving] = useState(false);
   const [selectedCenterId, setSelectedCenterId] = useState("");
+  const [beneficiariesCount, setBeneficiariesCount] = useState(null);
 
   const summaryScholarships = selectedCenterId
     ? scholarships.filter(
@@ -84,9 +66,10 @@ export default function AdminPage({ campusOnly = false }) {
       )
     : scholarships;
 
-  const activeScholarshipsCount = summaryScholarships.filter(
-    (scholarship) => scholarship.status === "active",
-  ).length;
+  const totalRegisteredAmount = summaryScholarships.reduce(
+    (total, scholarship) => total + (Number(scholarship.monto) || 0),
+    0,
+  );
 
   const selectedCenter = centers.find(
     (center) => String(center.id) === String(selectedCenterId),
@@ -119,9 +102,36 @@ const loadScholarships = async () => {
     }
   };
 
+  const loadBeneficiariesCount = async () => {
+    try {
+      const response = await api.get("/analytics/beneficiaries-count");
+      const data = response?.data;
+
+      const total =
+        data?.total_beneficiaries ??
+        data?.beneficiaries_count ??
+        data?.count ??
+        data?.total ??
+        null;
+
+      setBeneficiariesCount(
+        total === null || total === undefined ? null : Number(total),
+      );
+    } catch (error) {
+      console.warn(
+        "No se pudo cargar el total de estudiantes beneficiados:",
+        error,
+      );
+      setBeneficiariesCount(null);
+    }
+  };
+
   useEffect(() => {
     loadScholarships();
-    if (!campusOnly) loadUsers();
+    if (!campusOnly) {
+      loadUsers();
+      loadBeneficiariesCount();
+    }
     api
       .get("/university-centers")
       .then((r) => setCenters(r.data))
@@ -502,19 +512,38 @@ const payload = {
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
               {!campusOnly && (
                 <>
-                  <StatCard icon="fas fa-award" color="brand-slate" number="127" label="Becas Activas" />
-                  <StatCard icon="fas fa-users" color="brand-cyan2" number="3,542" label="Estudiantes Beneficiados" />
-                  <StatCard icon="fas fa-dollar-sign" color="accent-magenta" number="45" isMoney label="Monto Total Otorgado" />
-                  <StatCard icon="fas fa-handshake" color="brand-slate2" number="23" label="Instituciones Aliadas" />
-                  <StatCard icon="fas fa-users" color="brand-slate" number={totalVisits ?? "..."} label="Consultas Totales" />
+                  <StatCard
+                    icon="fas fa-user-graduate"
+                    color="primary-cyan"
+                    number={
+                      beneficiariesCount === null
+                        ? "—"
+                        : beneficiariesCount.toLocaleString("es-MX")
+                    }
+                    label="Estudiantes Beneficiados"
+                  />
+                  <StatCard
+                    icon="fas fa-dollar-sign"
+                    color="accent-magenta"
+                    number={totalRegisteredAmount.toLocaleString("es-MX")}
+                    isMoney
+                    label="Monto Total Otorgado"
+                  />
+                  <StatCard
+                    icon="fas fa-handshake"
+                    color="brand-slate2"
+                    number="—"
+                    label="Instituciones Aliadas"
+                  />
+                  <StatCard
+                    icon="fas fa-users"
+                    color="brand-slate"
+                    number={totalVisits ?? "..."}
+                    label="Consultas Totales"
+                  />
                 </>
               )}
 
-              <StatCard
-                icon="fas fa-award"
-                number={String(activeScholarshipsCount)}
-                label="Total de Becas Activas"
-              />
               <StatCard
                 icon="fas fa-file-alt"
                 number="—"
@@ -540,104 +569,9 @@ const payload = {
             </div>
           </section>
 
-                {(() => {
-          const activityList = [...summaryScholarships]
-            .filter((s) => s.created_at)
-            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-          const topActivity = activityList.slice(0, 5);
 
-          return (
-            <section className="bg-white rounded-lg shadow-sm p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold text-primary-purple">
-                  Actividad reciente{campusOnly ? " de tu centro" : ""}
-                </h3>
-                {activityList.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setModalType("activityHistory")}
-                    className="text-sm font-semibold text-primary-purple hover:underline"
-                  >
-                    Ver todo
-                  </button>
-                )}
-              </div>
 
-              <div className="space-y-3">
-                {topActivity.length === 0 && (
-                  <p className="text-gray-500">Aún no hay becas registradas.</p>
-                )}
-                {topActivity.map((scholarship) => (
-                  <ActivityCard
-                    key={scholarship.id}
-                    icon="fa-plus-circle"
-                    iconColor="green-500"
-                    borderColor="green-500"
-                    title={`Nueva beca: ${scholarship.title}`}
-                    description={`${
-                      scholarship.university_centers?.acronym ??
-                      scholarship.university_centers?.name ??
-                      "Sin centro"
-                    } · ${formatRelativeTime(scholarship.created_at)}`}
-                  />
-                ))}
-              </div>
-            </section>
-          );
-        })()}
 
-          {/*
-          
-           Apartados de solicitudes por estado y actividad
-           En caso de ser necesario 
-           hola papus :)
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-lg shadow-sm">
-                <h3 className="text-xl font-bold text-primary-purple mb-4">
-                  Solicitudes por Estado
-                </h3>
-
-                <div className="space-y-4">
-                  <ProgressBar
-                    label="En Proceso"
-                    value={0}
-                    total={1}
-                    color="blue"
-                  />
-                  <ProgressBar
-                    label="Aprobadas"
-                    value={0}
-                    total={1}
-                    color="green"
-                  />
-                  <ProgressBar
-                    label="Rechazadas"
-                    value={0}
-                    total={1}
-                    color="red"
-                  />
-                </div>
-              </div>
-
-              <div className="bg-white p-6 rounded-lg shadow-sm">
-                <h3 className="text-xl font-bold text-primary-purple mb-4">
-                  Actividad Reciente
-                </h3>
-
-                <div className="space-y-4">
-                  <ActivityCard
-                    icon="fa-info-circle"
-                    iconColor="blue-500"
-                    borderColor="blue-500"
-                    title="Sin actividad registrada"
-                    description="La actividad aparecerá cuando se conecten las solicitudes"
-                    variant="info"
-                  />
-                </div>
-              </div>
-            </div>
-          */}
         </div>
       )}
 
@@ -880,44 +814,6 @@ const payload = {
             </div>
           </div>
         )}
-      </Modal>
-
-      <Modal
-        isOpen={modalType === "activityHistory"}
-        onClose={closeModal}
-        title="Historial de becas del semestre"
-      >
-        <div className="space-y-3">
-          {(() => {
-            const semesterStart = getSemesterStart();
-            const fullHistory = [...summaryScholarships]
-              .filter((s) => s.created_at && new Date(s.created_at) >= semesterStart)
-              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-            if (fullHistory.length === 0) {
-              return (
-                <p className="text-gray-500">
-                  No hay becas registradas en este semestre.
-                </p>
-              );
-            }
-
-            return fullHistory.map((scholarship) => (
-              <ActivityCard
-                key={scholarship.id}
-                icon="fa-plus-circle"
-                iconColor="green-500"
-                borderColor="green-500"
-                title={`Nueva beca: ${scholarship.title}`}
-                description={`${
-                  scholarship.university_centers?.acronym ??
-                  scholarship.university_centers?.name ??
-                  "Sin centro"
-                } · ${new Date(scholarship.created_at).toLocaleString("es-MX")}`}
-              />
-            ));
-          })()}
-        </div>
       </Modal>
 
       <Modal

@@ -27,7 +27,7 @@ export function Footer() {
     ];
 
     return (
-        <footer className="bg-ui-textMuted border-t border-ui-border mt-12 rounded-t-3xl">
+        <footer id="site-footer" className="bg-ui-textMuted border-t border-ui-border mt-12 rounded-t-3xl">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
                 {/* Main Footer Content */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8 items-center">

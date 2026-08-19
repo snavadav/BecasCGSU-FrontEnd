@@ -55,6 +55,22 @@ export const AnalyticsService = {
   },
 
   /**
+   * Obtiene el total de consultas realizadas sobre becas.
+   */
+  async getTotalScholarshipQueries() {
+    const response = await fetch(
+      `${API_URL}/analytics/scholarships/queries/total`,
+    );
+
+    const data = await parseResponse(
+      response,
+      "No se pudo obtener el total de consultas de becas",
+    );
+
+    return data.total_queries ?? 0;
+  },
+
+  /**
    * Registra que un usuario consultó una beca.
    */
   async registerScholarshipClick(

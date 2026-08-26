@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import { StatCard } from "../../components/StatCard";
 import { Modal } from "../../components/Modal";
 import { FormField } from "../../components/FormField";
+import { ProgressBar } from "../../components/ProgressBar";
 import api from "../../api/axios";
 import { useAuth } from "../../context/useAuth";
-import { useTotalVisits } from "../../hooks/useTotalVisits";
+import { useTotalScholarshipQueries } from "../../hooks/useTotalScholarshipQueries";
+import { getChangedScholarshipPayload } from "../../utils/scholarshipForm";
 
 // Etiquetas en español para los estados que maneja el backend
 const STATUS_LABELS = {
@@ -13,10 +15,6 @@ const STATUS_LABELS = {
   closed: "Cerrada",
   archived: "Archivada",
 };
-
-
-
-
 
 const SUPPORT_TYPE_OPTIONS = [
   { value: "Monetaria", label: "Monetaria" },
@@ -44,7 +42,7 @@ const PREDEFINED_FREQUENCIES = [
 // Componente AdminPage
 export default function AdminPage({ campusOnly = false }) {
   const { user } = useAuth();
-  const totalVisits = useTotalVisits();
+  const totalScholarshipQueries = useTotalScholarshipQueries();
   const readOnly = campusOnly && user?.role === "reviewer";
   const [activeSection, setActiveSection] = useState("overview");
   const [scholarships, setScholarships] = useState([]);
@@ -79,13 +77,8 @@ export default function AdminPage({ campusOnly = false }) {
 
 const loadScholarships = async () => {
   try {
-    const { data } = await api.get("/scholarships");
-    const filtered = campusOnly
-      ? data.filter(
-          (s) => String(s.university_center_id) === String(user?.campus),
-        )
-      : data;
-    setScholarships(filtered);
+    const { data } = await api.get("/management/scholarships");
+    setScholarships(data);
   } catch (error) {
     console.error(error);
     alert("No se pudieron cargar las becas");
@@ -302,7 +295,21 @@ const payload = {
         if (modalType === "create") {
           await api.post("/scholarships", payload);
         } else {
-          await api.put(`/scholarships/${selectedScholarship.id}`, payload);
+          const updatePayload = getChangedScholarshipPayload({
+            payload,
+            formData,
+            scholarship: selectedScholarship,
+          });
+
+          if (Object.keys(updatePayload).length === 0) {
+            closeModal();
+            return;
+          }
+
+          await api.put(
+            `/scholarships/${selectedScholarship.id}`,
+            updatePayload,
+          );
         }
         await loadScholarships();
         closeModal();
@@ -374,8 +381,8 @@ const payload = {
   const colors = {
     active: "bg-primary-mint",
     closed: "bg-red-500",
-    draft: "bg-gray-500",
-    archived: "bg-gray-500",
+    draft: "bg-yellow-500",
+    archived: "bg-gray-600",
   };
   return colors[status] || "bg-gray-500";
   };
@@ -538,7 +545,7 @@ const payload = {
                   <StatCard
                     icon="fas fa-users"
                     color="brand-slate"
-                    number={totalVisits ?? "..."}
+                    number={totalScholarshipQueries ?? "..."}
                     label="Consultas Totales"
                   />
                 </>
@@ -569,9 +576,58 @@ const payload = {
             </div>
           </section>
 
+          {/*
 
+           Apartados de solicitudes por estado y actividad
+           En caso de ser necesario
+           hola papus :)
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <h3 className="text-xl font-bold text-primary-purple mb-4">
+                  Solicitudes por Estado
+                </h3>
 
+                <div className="space-y-4">
+                  <ProgressBar
+                    label="En Proceso"
+                    value={0}
+                    total={1}
+                    color="blue"
+                  />
+                  <ProgressBar
+                    label="Aprobadas"
+                    value={0}
+                    total={1}
+                    color="green"
+                  />
+                  <ProgressBar
+                    label="Rechazadas"
+                    value={0}
+                    total={1}
+                    color="red"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <h3 className="text-xl font-bold text-primary-purple mb-4">
+                  Actividad Reciente
+                </h3>
+
+                <div className="space-y-4">
+                  <ActivityCard
+                    icon="fa-info-circle"
+                    iconColor="blue-500"
+                    borderColor="blue-500"
+                    title="Sin actividad registrada"
+                    description="La actividad aparecerá cuando se conecten las solicitudes"
+                    variant="info"
+                  />
+                </div>
+              </div>
+            </div>
+          */}
         </div>
       )}
 

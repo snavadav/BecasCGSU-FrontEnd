@@ -7,6 +7,8 @@ import { useChatBot } from "../hooks/useChatBot";
 export const ChatBot = () => {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
+  const [isGreetingVisible, setIsGreetingVisible] = useState(true);
   const [inputMessage, setInputMessage] = useState("");
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -27,6 +29,35 @@ export const ChatBot = () => {
       inputRef.current.focus();
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    const footer = document.getElementById("site-footer");
+    if (!footer) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFooterVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    setIsGreetingVisible(true);
+
+    if (location.pathname !== "/becas") return undefined;
+
+    const greetingTimer = window.setTimeout(() => {
+      setIsGreetingVisible(false);
+    }, 5000);
+
+    return () => window.clearTimeout(greetingTimer);
+  }, [location.pathname]);
+
+  const shouldHideGreeting =
+    isFooterVisible ||
+    (location.pathname === "/becas" && !isGreetingVisible);
 
   const handleSendMessage = () => {
     if (!inputMessage.trim()) return;
@@ -49,7 +80,11 @@ export const ChatBot = () => {
     <>
       {!isOpen && (
         <div
-          className="fixed bottom-20 right-20 z-[110] max-w-[calc(100vw-6rem)] rounded-[1.5rem] border border-blue-100 bg-white/95 px-4 py-3 text-sm leading-5 text-gray-700 shadow-[0_10px_25px_rgba(30,58,138,0.16)] backdrop-blur-sm sm:bottom-24 sm:right-28 sm:max-w-xs"
+          className={`fixed bottom-20 right-20 z-[110] max-w-[calc(100vw-6rem)] rounded-[1.5rem] border border-blue-100 bg-white/95 px-4 py-3 text-sm leading-5 text-gray-700 shadow-[0_10px_25px_rgba(30,58,138,0.16)] backdrop-blur-sm transition-all duration-500 ease-out sm:bottom-24 sm:right-28 sm:max-w-xs ${
+            shouldHideGreeting
+              ? "pointer-events-none translate-y-2 opacity-0"
+              : "translate-y-0 opacity-100"
+          }`}
           aria-hidden="true"
         >
           <span className="font-semibold text-blue-900">¡Hola! Soy Pub.</span>{" "}

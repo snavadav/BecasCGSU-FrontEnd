@@ -19,6 +19,10 @@ const COLOR_CLASSES = {
     icon: 'text-yellow-500',
     border: 'border-yellow-500'
   },
+  'gray-500': {
+    icon: 'text-gray-500',
+    border: 'border-gray-500'
+  },
   'purple-500': {
     icon: 'text-purple-500',
     border: 'border-purple-500'
@@ -56,19 +60,21 @@ export const ActivityCard = ({
   icon, 
   borderColor = 'blue-500',
   title, 
-  description 
+  description,
+  compact = false,
 }) => {
   const colors = COLOR_CLASSES[borderColor] || COLOR_CLASSES['blue-500'];
+  const spacing = compact ? 'gap-2 px-3 py-2' : 'gap-3 p-3';
   
   return (
-    <div className={`flex items-center gap-3 p-3 border-l-4 ${colors.border} bg-gray-50 rounded-r-lg hover:bg-gray-100 transition-colors`}>
+    <div className={`flex items-center border-l-4 ${spacing} ${colors.border} bg-gray-50 rounded-r-lg hover:bg-gray-100 transition-colors`}>
       <FontAwesomeIcon 
         icon={icon} 
-        className={`${colors.icon} text-xl flex-shrink-0`}
+        className={`${colors.icon} ${compact ? 'text-base' : 'text-xl'} flex-shrink-0`}
       />
       <div className="flex-1 min-w-0">
-        <div className="font-semibold text-gray-900 truncate">{title}</div>
-        <div className="text-sm text-gray-800 truncate">{description}</div>
+        <div className={`${compact ? 'text-sm' : ''} font-semibold text-gray-900 truncate`}>{title}</div>
+        <div className={`${compact ? 'text-xs' : 'text-sm'} text-gray-800 ${compact ? 'truncate' : ''}`}>{description}</div>
       </div>
     </div>
   );
@@ -80,4 +86,5 @@ ActivityCard.propTypes = {
   borderColor: PropTypes.string,
   title: PropTypes.string.isRequired,
   description: PropTypes.string.isRequired,
+  compact: PropTypes.bool,
 };

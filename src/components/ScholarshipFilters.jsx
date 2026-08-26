@@ -39,8 +39,8 @@ export const ScholarshipFilters = ({
             className="w-full px-3 py-2 border border-gray-300 rounded-lg disabled:bg-gray-100 disabled:cursor-not-allowed"
           >
             <option value="Todas">{loading ? 'Cargando...' : 'Todas'}</option>
-            <option value="open">Abierta</option>
-            <option value="Cerrada">Cerrada</option>
+            <option value="active">Abierta</option>
+            <option value="closed">Cerrada</option>
           </select>
         </div>
         
@@ -102,11 +102,11 @@ export const ScholarshipFilters = ({
 ScholarshipFilters.propTypes = {
   filterState: PropTypes.shape({
     status: PropTypes.string,
-    category: PropTypes.string,
-    university_center: PropTypes.string,
+    scholarship_type_id: PropTypes.string,
+    university_center_id: PropTypes.string,
   }).isRequired,
-  scholarshipTypes: PropTypes.arrayOf(PropTypes.string),
-  universityCenters: PropTypes.arrayOf(PropTypes.string),
+  scholarshipTypes: PropTypes.arrayOf(PropTypes.object),
+  universityCenters: PropTypes.arrayOf(PropTypes.object),
   onFilterChange: PropTypes.func.isRequired,
   onApply: PropTypes.func.isRequired,
   onClear: PropTypes.func.isRequired,

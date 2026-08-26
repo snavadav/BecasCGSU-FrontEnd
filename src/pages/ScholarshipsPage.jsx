@@ -94,9 +94,12 @@ export function ScholarshipsPage() {
   };
 
   const handleSearch = () => {
+    const normalizedSearch =
+      searchTerm.trim();
+
     setFilterState((previous) => ({
       ...previous,
-      search: searchTerm || null,
+      search: normalizedSearch || null,
     }));
   };
 

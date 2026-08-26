@@ -49,7 +49,7 @@ export const ChatBot = () => {
     <>
       {!isOpen && (
         <div
-          className="fixed bottom-24 right-28 z-40 max-w-[calc(100vw-9rem)] rounded-[1.5rem] border border-blue-100 bg-white/95 px-4 py-3 text-sm leading-5 text-gray-700 shadow-[0_10px_25px_rgba(30,58,138,0.16)] backdrop-blur-sm"
+          className="fixed bottom-20 right-20 z-[110] max-w-[calc(100vw-6rem)] rounded-[1.5rem] border border-blue-100 bg-white/95 px-4 py-3 text-sm leading-5 text-gray-700 shadow-[0_10px_25px_rgba(30,58,138,0.16)] backdrop-blur-sm sm:bottom-24 sm:right-28 sm:max-w-xs"
           aria-hidden="true"
         >
           <span className="font-semibold text-blue-900">¡Hola! Soy Pub.</span>{" "}
@@ -62,7 +62,7 @@ export const ChatBot = () => {
       {/* Botón flotante del chatbot */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-40 w-20 h-20 md:w-24 md:h-24 bg-blue-900 text-white rounded-full shadow-lg hover:bg-blue-800 transition-all duration-300 flex items-center justify-center ${
+        className={`fixed bottom-4 right-4 z-[120] flex h-16 w-16 items-center justify-center rounded-full bg-blue-900 text-white shadow-lg transition-all duration-300 hover:bg-blue-800 sm:bottom-6 sm:right-6 sm:h-20 sm:w-20 ${
           isOpen ? "rotate-180" : ""
         }`}
         aria-label={isOpen ? "Cerrar chat" : "Abrir chat"}
@@ -70,28 +70,28 @@ export const ChatBot = () => {
         {isOpen ? (
           <FontAwesomeIcon
             icon="fa-solid fa-times"
-            className="text-3xl md:text-4xl"
+            className="text-2xl sm:text-3xl"
           />
         ) : (
           <img
             src={chatIcon}
             alt="Chat icon"
-            className="w-16 h-16 md:w-16 md:h-16 object-contain"
+            className="h-12 w-12 object-contain sm:h-16 sm:w-16"
           />
         )}
       </button>
 
       {/* Ventana del chat */}
       <div
-        className={`fixed top-36 bottom-24 md:bottom-28 z-30 transition-all duration-300 ease-in-out ${
+        className={`fixed bottom-24 top-4 z-[110] max-h-[calc(100dvh-7rem)] transition-all duration-300 ease-in-out sm:bottom-28 sm:top-auto sm:h-[min(44rem,calc(100dvh-8rem))] ${
           isOpen
-            ? "right-4 md:right-6 opacity-100 scale-100"
-            : "right-4 md:right-6 opacity-0 scale-95 pointer-events-none"
-        } w-[calc(100vw-2rem)] sm:w-[30rem] lg:w-[36rem] max-w-[calc(100vw-2rem)]`}
+            ? "right-3 opacity-100 scale-100 sm:right-6"
+            : "pointer-events-none right-3 scale-95 opacity-0 sm:right-6"
+        } w-[calc(100vw-1.5rem)] max-w-[34rem] sm:w-[30rem] lg:w-[34rem]`}
       >
         <div className="bg-white rounded-2xl shadow-2xl ring-1 ring-black/5 flex h-full min-h-0 flex-col overflow-hidden">
           {/* Header */}
-          <div className="bg-blue-900 text-white px-5 py-4 flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3 bg-blue-900 px-4 py-3 text-white sm:px-5 sm:py-4">
             <div className="w-11 h-11 bg-white/10 rounded-full flex items-center justify-center">
               <img
                 src={chatIcon}
@@ -165,16 +165,16 @@ export const ChatBot = () => {
 
           {/* Opciones del nodo actual (botones dinámicos del árbol de decisión) */}
           {!isTyping && currentOptions.length > 0 && (
-            <div className="px-5 py-3 border-t border-gray-200 bg-white">
+            <div className="max-h-[28%] shrink-0 overflow-y-auto border-t border-gray-200 bg-white px-4 py-2.5 sm:px-5">
               <p className="text-sm text-gray-700 mb-2 font-semibold">
                 Elige una opción:
               </p>
-              <div className="grid grid-cols-1 gap-2.5">
+              <div className="grid grid-cols-1 gap-2">
                 {currentOptions.map((option) => (
                   <button
                     key={option.next_node_id}
                     onClick={() => handleOptionClick(option)}
-                    className="text-sm leading-5 px-3.5 py-3 bg-purple-50 hover:bg-purple-100 hover:-translate-y-0.5 text-primary-purple rounded-xl transition-all text-left border border-primary-purple shadow-sm"
+                    className="rounded-xl border border-primary-purple bg-purple-50 px-3.5 py-2 text-left text-sm leading-5 text-primary-purple shadow-sm transition-all hover:-translate-y-0.5 hover:bg-purple-100 sm:px-4 sm:py-2.5"
                   >
                     {option.label}
                   </button>
@@ -184,7 +184,7 @@ export const ChatBot = () => {
           )}
 
           {/* Entrada de texto libre para dudas frecuentes */}
-          <div className="p-5 border-t border-gray-200 bg-white">
+          <div className="shrink-0 border-t border-gray-200 bg-white p-3 sm:p-4">
             <div className="flex gap-2">
               <input
                 ref={inputRef}

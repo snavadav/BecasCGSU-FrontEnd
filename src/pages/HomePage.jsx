@@ -30,10 +30,23 @@ export function HomePage() {
       setRankingLoading(true);
       setRankingError("");
 
-      const [mostViewedRanking, leastViewedRanking] = await Promise.all([
-        AnalyticsService.getScholarshipRanking(5, mostViewedCenterId),
-        AnalyticsService.getScholarshipRanking(5, leastViewedCenterId),
-      ]);
+      let mostViewedRanking;
+      let leastViewedRanking;
+
+      if (mostViewedCenterId === leastViewedCenterId) {
+        const ranking = await AnalyticsService.getScholarshipRanking(
+          5,
+          mostViewedCenterId,
+        );
+
+        mostViewedRanking = ranking;
+        leastViewedRanking = ranking;
+      } else {
+        [mostViewedRanking, leastViewedRanking] = await Promise.all([
+          AnalyticsService.getScholarshipRanking(5, mostViewedCenterId),
+          AnalyticsService.getScholarshipRanking(5, leastViewedCenterId),
+        ]);
+      }
 
       setMostViewed(mostViewedRanking.mostViewed);
       setLeastViewed(leastViewedRanking.leastViewed);

@@ -7,6 +7,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../context/useAuth";
 import { useTotalScholarshipQueries } from "../../hooks/useTotalScholarshipQueries";
 import { getChangedScholarshipPayload } from "../../utils/scholarshipForm";
+import { safeExternalUrl } from "../../utils/safeUrl";
 
 // Etiquetas en español para los estados que maneja el backend
 const STATUS_LABELS = {
@@ -809,11 +810,11 @@ const payload = {
               </div>
             </div>
 
-            {selectedScholarship.url && (
+            {safeExternalUrl(selectedScholarship.url) && (
               <div className="bg-gray-50 p-3 rounded-lg">
                 <div className="text-xs text-gray-500 mb-1">Link</div>
                 <a
-                  href={selectedScholarship.url}
+                  href={safeExternalUrl(selectedScholarship.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-primary-purple underline"

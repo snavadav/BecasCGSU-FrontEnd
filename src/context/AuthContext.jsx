@@ -60,6 +60,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    // Revoca la sesión en el servidor; si falla, igual se limpia localmente.
+    // El token se pasa explícito: el interceptor corre después de limpiar localStorage.
+    const token = localStorage.getItem("auth_token");
+    if (token) {
+      api
+        .post("/logout", null, { headers: { Authorization: `Bearer ${token}` } })
+        .catch(() => {});
+    }
     localStorage.removeItem("auth_token");
     localStorage.removeItem("auth_time");
     setUser(null);
